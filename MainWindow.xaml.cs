@@ -74,7 +74,6 @@ namespace WindowsCleaner
 
             try
             {
-                // Zuverlässiges Laden des Icons für das WinUI 3 AppWindow über einen Datei-Pfad
                 string iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
                 if (System.IO.File.Exists(iconPath))
                 {
@@ -82,16 +81,12 @@ namespace WindowsCleaner
                     Microsoft.UI.WindowId windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
                     Microsoft.UI.Windowing.AppWindow appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
 
-                    // Setzt das Icon für Titelleiste und Taskleiste
                     appWindow.SetIcon(iconPath);
                 }
             }
-            catch { /* Fallback, falls Datei fehlt */ }
+            catch { }
 
             IntPtr hwnd = WindowNative.GetWindowHandle(this);
-
-            // Dynamische Anpassung an Inhalt und Skalierung aufrufen
-            this.DispatcherQueue.TryEnqueue(() => AdjustWindowToContent());
 
             newWndProc = new WinProc(WindowProc);
             oldWndProc = SetWindowLongPtr(hwnd, GWL_WNDPROC, newWndProc);
@@ -103,7 +98,11 @@ namespace WindowsCleaner
             if (this.Content is FrameworkElement rootElement)
             {
                 rootElement.ActualThemeChanged += (s, e) => UpdateTitleBarColors();
-                rootElement.Loaded += MainWindow_Loaded_CheckUpdate;
+                rootElement.Loaded += (s, e) =>
+                {
+                    AdjustWindowToContent();
+                    MainWindow_Loaded_CheckUpdate(s, e);
+                };
             }
         }
 
@@ -111,28 +110,34 @@ namespace WindowsCleaner
         {
             if (this.Content is FrameworkElement rootElement)
             {
-                // Erzwingt eine saubere Neuberechnung des Layouts
                 rootElement.UpdateLayout();
                 rootElement.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
 
                 double scale = rootElement.XamlRoot?.RasterizationScale ?? 1.0;
 
-                // Windows 11 hat unsichtbare Fensterrahmen (ca. 16px links/rechts zusammen, ca. 8px unten)
                 int frameWidthOffset = (int)Math.Ceiling(16 * scale);
                 int frameHeightOffset = (int)Math.Ceiling(8 * scale);
 
                 int contentWidth = (int)Math.Ceiling(rootElement.DesiredSize.Width * scale);
                 int contentHeight = (int)Math.Ceiling(rootElement.DesiredSize.Height * scale);
 
-                // Mindestbreite 620 DIPs (skaliert)
-                int targetWidth = Math.Max(contentWidth + frameWidthOffset, (int)(620 * scale));
+                int targetWidth = Math.Max(contentWidth + frameWidthOffset, (int)Math.Ceiling(620 * scale));
                 int targetHeight = contentHeight + frameHeightOffset;
 
-                // Merkt sich die exakte Inhaltsgröße als minimale Fenstergröße
                 _minWidth = targetWidth;
                 _minHeight = targetHeight;
 
                 this.AppWindow.Resize(new Windows.Graphics.SizeInt32(targetWidth, targetHeight));
+
+                // Fenster auf dem aktiven Bildschirm zentrieren (berücksichtigt Taskleiste & DPI)
+                var displayArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary);
+                if (displayArea != null)
+                {
+                    var workArea = displayArea.WorkArea;
+                    int centerX = workArea.X + (workArea.Width - targetWidth) / 2;
+                    int centerY = workArea.Y + (workArea.Height - targetHeight) / 2;
+                    this.AppWindow.Move(new Windows.Graphics.PointInt32(centerX, centerY));
+                }
             }
         }
 
@@ -332,7 +337,6 @@ namespace WindowsCleaner
             }
             catch (TaskCanceledException)
             {
-                // Unterbrochen durch erneuten Klick
             }
         }
 
@@ -388,7 +392,6 @@ namespace WindowsCleaner
                         });
                     }
 
-                    // Ein Grid mit 2 flexiblen Spalten (*), damit sich die Größe perfekt anpasst
                     var buttonGrid = new Grid
                     {
                         HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -405,7 +408,6 @@ namespace WindowsCleaner
                         CornerRadius = new CornerRadius(4),
                         Opacity = 0.85
                     };
-                    // Spannt sich über die Spalten auf und wird per Breite gesteuert
                     Grid.SetColumnSpan(progressFill, 2);
                     progressFill.Width = 0;
                     progressFill.HorizontalAlignment = HorizontalAlignment.Left;
@@ -437,7 +439,6 @@ namespace WindowsCleaner
                         primaryBtn = FindVisualChild<Button>(dialog, b => b.Content?.ToString() == "Jetzt aktualisieren");
                         if (primaryBtn != null)
                         {
-                            // Übernimmt exakt die Streckung und Ausrichtung des Standard-Buttons
                             primaryBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
                             primaryBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
                             primaryBtn.VerticalContentAlignment = VerticalAlignment.Stretch;
@@ -447,15 +448,12 @@ namespace WindowsCleaner
 
                     dialog.PrimaryButtonClick += async (s, args) =>
                     {
-                        // Verhindert, dass sich das Update-Fenster schließt!
                         args.Cancel = true;
 
-                        // Beide Buttons sperren, damit man während des Downloads nicht nochmal klickt
                         dialog.IsPrimaryButtonEnabled = false;
                         dialog.IsSecondaryButtonEnabled = false;
                         if (primaryBtn != null) primaryBtn.IsEnabled = false;
 
-                        // "Später"-Button ebenfalls deaktivieren
                         var closeBtn = FindVisualChild<Button>(dialog, b => b.Content?.ToString() == "Später");
                         if (closeBtn != null) closeBtn.IsEnabled = false;
 
