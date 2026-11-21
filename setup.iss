@@ -14,7 +14,7 @@ OutputBaseFilename=WindowsCleaner-Setup
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=lowest
-WizardStyle=modern dark
+WizardStyle=modern dynamic
 LanguageDetectionMethod=uilanguage
 
 [Languages]
