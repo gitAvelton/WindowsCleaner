@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
     x:Class="WindowsCleaner.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -15,158 +15,765 @@
     <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="32"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent">
+        <!-- Titelleiste -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Background="Transparent" Height="32">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                 <Image Source="Assets/app.ico" Width="16" Height="16" Margin="0,0,8,0"/>
                 <TextBlock Text="Windows Cleaner" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Grid>
 
-        <StackPanel Grid.Row="1" Spacing="8" Margin="20,8,20,20" VerticalAlignment="Center">
-
-            <!-- Karte 1: Junk-Dateien -->
-            <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Height="52" Padding="14,0" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE8A5;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="Junk-Dateien löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                </StackPanel>
-
-                <TextBlock x:Name="JunkStatusText"
-                           Grid.Column="1"
-                           Text=""
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           Margin="0,0,3,0"/>
-
-                <Button Grid.Column="2" Width="40" Height="40" Click="CleanJunk_Click" CornerRadius="6">
-                    <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+        <!-- Tabs -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="20,6,20,0" Padding="0">
+            <Grid>
+                <Button x:Name="CleanTabButton" Click="TabButton_Click" Tag="Clean" Height="32" Padding="16,0" CornerRadius="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Bereinigen" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
                 </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
             </Grid>
-
-            <!-- Karte 2: Browser-Cache -->
-            <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Height="52" Padding="14,0" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE774;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="Browser-Cache löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                </StackPanel>
-
-                <TextBlock x:Name="BrowserStatusText"
-                           Grid.Column="1"
-                           Text=""
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           Margin="0,0,3,0"/>
-
-                <Button Grid.Column="2" Width="40" Height="40" Click="CleanBrowser_Click" CornerRadius="6">
-                    <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+            <Grid>
+                <Button x:Name="ScheduleTabButton" Click="TabButton_Click" Tag="Schedule" Height="32" Padding="16,0" CornerRadius="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE916;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Planung" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
                 </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
             </Grid>
-
-            <!-- Karte 3: Explorer-Verlauf -->
-            <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Height="52" Padding="14,0" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE8B7;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="Explorer-Verlauf löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                </StackPanel>
-
-                <TextBlock x:Name="ExplorerStatusText"
-                           Grid.Column="1"
-                           Text=""
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           Margin="0,0,3,0"/>
-
-                <Button Grid.Column="2" Width="40" Height="40" Click="CleanExplorer_Click" CornerRadius="6">
-                    <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+            <Grid>
+                <Button x:Name="HistoryTabButton" Click="TabButton_Click" Tag="History" Height="32" Padding="16,0" CornerRadius="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE81C;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Verlauf" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
                 </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
             </Grid>
-
-            <!-- Karte 4: DNS-Cache -->
-            <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Height="52" Padding="14,0" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE909;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="DNS-Cache bereinigen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                </StackPanel>
-
-                <TextBlock x:Name="DnsStatusText"
-                           Grid.Column="1"
-                           Text=""
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           Margin="0,0,3,0"/>
-
-                <Button Grid.Column="2" Width="40" Height="40" Click="FlushDns_Click" CornerRadius="6">
-                    <FontIcon Glyph="&#xEA99;" FontSize="15"/>
+            <Grid>
+                <Button x:Name="RepairTabButton" Click="TabButton_Click" Tag="Repair" Height="32" Padding="16,0" CornerRadius="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE90F;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Reparatur" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
                 </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
             </Grid>
-
-            <!-- Karte 5: Papierkorb -->
-            <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Height="52" Padding="14,0" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE74D;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
-                    <TextBlock Text="Papierkorb leeren" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                </StackPanel>
-
-                <TextBlock x:Name="BinStatusText"
-                           Grid.Column="1"
-                           Text=""
-                           HorizontalAlignment="Right"
-                           VerticalAlignment="Center"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           FontSize="13"
-                           TextTrimming="CharacterEllipsis"
-                           Margin="0,0,3,0"/>
-
-                <Button Grid.Column="2" Width="40" Height="40" Click="EmptyBin_Click" CornerRadius="6">
-                    <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+            <Grid>
+                <Button x:Name="SystemInfoTabButton" Click="TabButton_Click" Tag="SystemInfo" Height="32" Padding="16,0" CornerRadius="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE946;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="System-Info" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
                 </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
             </Grid>
-
+            <Grid>
+                <Button x:Name="SettingsTabButton" Click="TabButton_Click" Tag="Settings" Height="32" Width="40" Padding="0" CornerRadius="6" ToolTipService.ToolTip="Einstellungen">
+                    <FontIcon Glyph="&#xE713;" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Button>
+                <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
+            </Grid>
         </StackPanel>
+
+        <!-- ============ Seite: Bereinigen ============ -->
+        <Grid x:Name="CleanPage" Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Feste Ansicht: Die Karten passen immer komplett ins Fenster, daher kein Scrollen. -->
+            <ScrollViewer Grid.Row="0" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" ZoomMode="Disabled">
+                <StackPanel Spacing="8" Margin="20,20,20,0" VerticalAlignment="Top">
+
+                    <!-- Karte 1: Junk-Dateien -->
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" MinHeight="56" Padding="14,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Click="JunkFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Temp-Ordner öffnen" AutomationProperties.Name="Temp-Ordner öffnen">
+                                <FontIcon Glyph="&#xE8A5;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                            <TextBlock Text="Junk-Dateien löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBlock x:Name="JunkStatusText" Grid.Column="1" Text="" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" TextAlignment="Right"/>
+                        <Button x:Name="JunkButton" Grid.Column="2" Width="40" Height="40" Click="CleanJunk_Click" CornerRadius="6" ToolTipService.ToolTip="Jetzt bereinigen" AutomationProperties.Name="Junk-Dateien bereinigen">
+                            <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Karte 2: Browser-Cache (6 Browser) -->
+                    <Grid x:Name="BrowserCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,8,14,12" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Button Click="BrowserFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="AppData\Local öffnen (dort liegen die Browser-Ordner)" AutomationProperties.Name="Browser-Ordner öffnen">
+                                    <FontIcon Glyph="&#xE774;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Text="Browser-Cache löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
+                            </StackPanel>
+                            <TextBlock x:Name="BrowserStatusText" Grid.Column="1" Text="" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" TextAlignment="Right"/>
+                            <Button x:Name="BrowserButton" Grid.Column="2" Width="40" Height="40" Click="CleanBrowserAll_Click" CornerRadius="6" ToolTipService.ToolTip="Cache aller erkannten Browser bereinigen" AutomationProperties.Name="Cache aller Browser bereinigen">
+                                <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+                            </Button>
+                        </Grid>
+
+                        <Grid x:Name="BrowserTilesGrid" Grid.Row="1" ColumnSpacing="8" RowSpacing="8"/>
+                    </Grid>
+                    <!-- Karte 3: Explorer-Verlauf -->
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" MinHeight="56" Padding="14,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Click="ExplorerFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Recent-Ordner öffnen" AutomationProperties.Name="Recent-Ordner öffnen">
+                                <FontIcon Glyph="&#xEC50;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                            <TextBlock Text="Explorer-Verlauf löschen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ExplorerStatusText" Grid.Column="1" Text="" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" TextAlignment="Right"/>
+                        <Button x:Name="ExplorerButton" Grid.Column="2" Width="40" Height="40" Click="CleanExplorer_Click" CornerRadius="6" ToolTipService.ToolTip="Jetzt bereinigen" AutomationProperties.Name="Explorer-Verlauf bereinigen">
+                            <FontIcon Glyph="&#xE74D;" FontSize="15"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Karte 4: DNS-Cache -->
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" MinHeight="56" Padding="14,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Click="DnsInfo_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Infos zum DNS-Cache anzeigen" AutomationProperties.Name="Infos zum DNS-Cache anzeigen">
+                                <FontIcon Glyph="&#xE909;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                            <TextBlock Text="DNS-Cache bereinigen" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBlock x:Name="DnsStatusText" Grid.Column="1" Text="" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" TextAlignment="Right"/>
+                        <Button x:Name="DnsButton" Grid.Column="2" Width="40" Height="40" Click="FlushDns_Click" CornerRadius="6" ToolTipService.ToolTip="Jetzt bereinigen" AutomationProperties.Name="DNS-Cache bereinigen">
+                            <FontIcon Glyph="&#xEA99;" FontSize="15"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Karte 5: Papierkorb (zwei Schritte: scannen, dann leeren) -->
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" MinHeight="56" Padding="14,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Click="RecycleBinFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Papierkorb im Explorer öffnen" AutomationProperties.Name="Papierkorb im Explorer öffnen">
+                                <FontIcon Glyph="&#xE74D;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                            <TextBlock Text="Papierkorb leeren" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="14"/>
+                        </StackPanel>
+                        <TextBlock x:Name="BinStatusText" Grid.Column="1" Text="" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" TextAlignment="Right"/>
+                        <Button x:Name="BinButton" Grid.Column="2" Width="40" Height="40" Click="EmptyBin_Click" CornerRadius="6" ToolTipService.ToolTip="Zuerst scannen – danach zum Leeren erneut klicken" AutomationProperties.Name="Papierkorb scannen, dann leeren">
+                            <FontIcon x:Name="BinButtonIcon" Glyph="&#xE721;" FontSize="15"/>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Fußleiste: Übersicht + Alle bereinigen (ohne Papierkorb) -->
+            <Grid Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,10" Margin="20,20,20,20" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="In dieser Sitzung bereinigt" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    <TextBlock x:Name="TotalFreedText" Text="0 MB" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                    <TextBlock x:Name="TotalDetailText" Text="Noch nichts bereinigt" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+                <TextBlock x:Name="AllStatusText" Grid.Column="1" Text="" VerticalAlignment="Center" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Margin="8,0,0,0"/>
+                <Button x:Name="CleanAllButton" Grid.Column="2" Height="40" Padding="16,0" Click="CleanAll_Click" CornerRadius="6" VerticalAlignment="Center" ToolTipService.ToolTip="Alle Bereiche auf einmal bereinigen (Papierkorb ausgenommen)" AutomationProperties.Name="Alle Bereiche bereinigen">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE74D;" FontSize="15" VerticalAlignment="Center"/>
+                        <TextBlock Text="Alle bereinigen" VerticalAlignment="Center" FontSize="14"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Grid>
+
+        <!-- ============ Seite: Verlauf ============ -->
+        <Grid x:Name="HistoryPage" Grid.Row="2" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Untertabs: Bereinigen / Reparatur -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="20,20,20,16" HorizontalAlignment="Center">
+                <Grid>
+                    <Button x:Name="HistoryCleanSubTab" Click="HistorySubTab_Click" Tag="Clean" Height="32" Padding="16,0" CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE74D;" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Bereinigen" VerticalAlignment="Center" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
+                </Grid>
+                <Grid>
+                    <Button x:Name="HistoryRepairSubTab" Click="HistorySubTab_Click" Tag="Repair" Height="32" Padding="16,0" CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE90F;" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Reparatur" VerticalAlignment="Center" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Tag="TabIndicator" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{ThemeResource AccentFillColorDefaultBrush}" IsHitTestVisible="False" Visibility="Collapsed"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Inhalt: Bereinigen-Verlauf -->
+            <ScrollViewer x:Name="HistoryCleanContent" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Visible">
+                <StackPanel Spacing="12" Margin="20,0,20,20">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Gesamt bereinigt" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="HistoryTotalText" Text="0 MB" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,10">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Dieser Monat" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="HistoryMonthText" Text="0 MB" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                        <!-- Letzte Bereinigung: links die freigegebene Menge, rechts (nach dem Trennstrich) das Datum -->
+                        <Grid Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,10" ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Letzte Bereinigung" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="HistoryLastSizeText" Text="0 MB" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" VerticalAlignment="Stretch" Margin="0,2"/>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Text="Datum" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                <TextBlock x:Name="HistoryLastText" Text="Noch keine" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Aktuelle Planung (live aus der Windows-Aufgabenplanung) -->
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,10" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Grid.Column="0" Glyph="&#xE916;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button x:Name="HistoryScheduleEditButton" Click="HistoryScheduleEdit_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Planung bearbeiten" AutomationProperties.Name="Planung bearbeiten">
+                                <FontIcon Glyph="&#xE70F;" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                            <!-- Nur sichtbar, wenn eine Planung eingerichtet ist -->
+                            <Button x:Name="HistoryScheduleRemoveButton" Click="HistoryScheduleRemove_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6" Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Planung entfernen" AutomationProperties.Name="Planung entfernen">
+                                <FontIcon Glyph="&#xE711;" FontSize="14" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="Geplante Bereinigung" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock x:Name="HistoryScheduleText" Text="Keine geplante Bereinigung eingerichtet" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="HistoryScheduleNextText" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="14,12">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Letzte 14 Tage" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            <TextBlock x:Name="HistoryChartEmptyText" Text="Noch keine Bereinigungen vorhanden. Sobald du etwas bereinigst, erscheint der Verlauf hier." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Grid x:Name="HistoryChartGrid" Height="120" Visibility="Collapsed" ColumnSpacing="4"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="8">
+                        <!-- Kopfzeile + "Verlauf löschen" (nur sichtbar, wenn es Einträge gibt) -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Letzte Bereinigungen" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <Button x:Name="ClearCleanHistoryButton" Grid.Column="1" Click="ClearCleanHistory_Click" Height="32" Padding="12,0" CornerRadius="6" Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Den gesamten Bereinigungsverlauf löschen" AutomationProperties.Name="Bereinigungsverlauf löschen">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Bereinigungsverlauf löschen" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <TextBlock x:Name="HistoryListEmptyText" Text="Noch keine Einträge." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        <StackPanel x:Name="HistoryListPanel" Spacing="6"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Inhalt: Reparatur-Verlauf -->
+            <ScrollViewer x:Name="HistoryRepairContent" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Spacing="12" Margin="20,0,20,20">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Letzte Reparaturen" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button x:Name="ClearRepairHistoryButton" Grid.Column="1" Click="ClearRepairHistory_Click" Height="32" Padding="12,0" CornerRadius="6" Visibility="Collapsed"
+                                ToolTipService.ToolTip="Den gesamten Reparaturverlauf löschen" AutomationProperties.Name="Reparaturverlauf löschen">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="Reparaturverlauf löschen" VerticalAlignment="Center" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="RepairHistoryEmptyText" Text="Noch keine Reparaturen durchgeführt." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="RepairHistoryListPanel" Spacing="6"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- ============ Seite: System-Info ============ -->
+        <ScrollViewer x:Name="SystemInfoPage" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
+            <StackPanel Margin="20,0,20,20" Spacing="12">
+                <!-- Zeilen/Spalten werden im Code erzeugt (LoadSystemInfo). -->
+                <Grid x:Name="SystemInfoGrid" ColumnSpacing="12" RowSpacing="12"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============ Seite: Reparatur ============ -->
+        <ScrollViewer x:Name="RepairPage" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
+            <StackPanel Margin="20,0,20,20" Spacing="12">
+                <TextBlock Text="System-Reparatur" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+
+                <TextBlock Text="Diese Tools prüfen und reparieren Windows-Systemdateien. Sie sind nur nötig, wenn Probleme auftreten wie: Systemabstürze, Bluescreens, fehlende/fehlerhafte Systemdateien, Windows-Updates schlagen fehl, Startprobleme, Dateisystemfehler auf Laufwerk C:."
+                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+
+                <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16,14" RowSpacing="12" ColumnSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- DISM -->
+                    <CheckBox x:Name="DismCheckBox" Grid.Row="0" Grid.Column="0" MinWidth="0" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="DISM auswählen"/>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                        <TextBlock Text="DISM" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="(Deployment Image Servicing and Management)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border x:Name="DismInfoButton" Grid.Row="0" Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="Transparent" VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Repariert den Windows-Komponentenspeicher (WinSxS). Lädt fehlende/beschädigte Dateien über Windows Update herunter. Sollte VOR SFC ausgeführt werden." AutomationProperties.Name="Info zu DISM">
+                        <FontIcon Glyph="&#xE946;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- SFC -->
+                    <CheckBox x:Name="SfcCheckBox" Grid.Row="1" Grid.Column="0" MinWidth="0" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="SFC auswählen"/>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                        <TextBlock Text="SFC" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="(System File Checker)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border x:Name="SfcInfoButton" Grid.Row="1" Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="Transparent" VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Prüft und repariert geschützte Windows-Systemdateien. Ersetzt beschädigte Dateien durch zwischengespeicherte Kopien. Läuft am besten NACH DISM." AutomationProperties.Name="Info zu SFC">
+                        <FontIcon Glyph="&#xE946;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- CHKDSK -->
+                    <CheckBox x:Name="ChkdskCheckBox" Grid.Row="2" Grid.Column="0" MinWidth="0" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="CHKDSK auswählen"/>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="0" VerticalAlignment="Center">
+                        <TextBlock Text="CHKDSK" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="(Festplatte überprüfen)" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border x:Name="ChkdskInfoButton" Grid.Row="2" Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="Transparent" VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Scan: prüft das Dateisystem von Laufwerk C: im laufenden Betrieb (nur lesend). Reparieren: plant eine vollständige Prüfung inkl. defekter Sektoren für den nächsten Neustart." AutomationProperties.Name="Info zu CHKDSK">
+                        <FontIcon Glyph="&#xE946;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Fortschritt (nur während der Ausführung sichtbar) + Buttons -->
+                    <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" ColumnSpacing="12" Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Center">
+                            <Grid x:Name="RepairProgressRow" ColumnSpacing="10" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar x:Name="RepairProgressBar" Grid.Column="0" IsIndeterminate="False" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="RepairProgressPercentText" Grid.Column="1" Text="0 %" MinWidth="36" TextAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock x:Name="RepairProgressText" Text="" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button x:Name="RepairScanButton" Click="RepairScan_Click" Height="36" Padding="16,0" CornerRadius="6" ToolTipService.ToolTip="Prüft mit allen angehakten Werkzeugen, ohne etwas zu ändern">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE721;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Scan" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="RepairFixButton" Click="RepairFix_Click" Height="36" Padding="16,0" CornerRadius="6" ToolTipService.ToolTip="Repariert mit allen angehakten Werkzeugen (Adminrechte erforderlich)">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE90F;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Reparieren" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Reparatur-Verlauf anzeigen -->
+                <Button x:Name="ShowRepairHistoryButton" Click="ShowRepairHistory_Click" Height="36" Padding="16,0" CornerRadius="6" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE81C;" FontSize="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="Reparaturverlauf anzeigen" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============ Seite: Planung ============ -->
+        <ScrollViewer x:Name="SchedulePage" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
+            <StackPanel Margin="20,0,20,20" Spacing="8">
+                <!-- Titel | ✓ Aktiv | wann bereinigt wird | (i) – alles in einer Zeile.
+                     Feste Höhe: die Zeile wird nicht höher, wenn "Aktiv" und das Info-Symbol erscheinen. -->
+                <Grid ColumnSpacing="10" Height="28">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Geplante Bereinigung" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                    <StackPanel x:Name="ScheduleActiveBadge" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Visibility="Collapsed">
+                        <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="#FF4CAF50"/>
+                        <TextBlock Text="Aktiv" FontSize="13" FontWeight="SemiBold" Foreground="#FF4CAF50"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ScheduleSummaryText" Grid.Column="2" Text="" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                    <Border x:Name="ScheduleInfoIcon" Grid.Column="3" Width="28" Height="28" CornerRadius="14" Background="Transparent" VerticalAlignment="Center" Visibility="Collapsed"
+                            ToolTipService.ToolTip="Der letzte verpasste Termin wird nachgeholt." AutomationProperties.Name="Info: Der letzte verpasste Termin wird nachgeholt.">
+                        <FontIcon Glyph="&#xE946;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+
+                <TextBlock Text="Wähle die Bereiche aus, die automatisch über die Windows-Aufgabenplanung bereinigt werden."
+                           FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+
+                <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16,12,16,16" RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Junk -->
+                    <FontIcon Grid.Row="0" Grid.Column="0" Glyph="&#xE8A5;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Junk-Dateien (Temp-Ordner)" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ScheduleJunkCheckBox" MinWidth="0" Padding="0" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Browser -->
+                    <FontIcon Grid.Row="1" Grid.Column="0" Glyph="&#xE774;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Browser-Cache (erkannte Browser)" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ScheduleBrowserCheckBox" MinWidth="0" Padding="0" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Explorer -->
+                    <FontIcon Grid.Row="2" Grid.Column="0" Glyph="&#xEC50;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="Explorer-Verlauf (Recent)" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ScheduleExplorerCheckBox" MinWidth="0" Padding="0" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- DNS -->
+                    <FontIcon Grid.Row="3" Grid.Column="0" Glyph="&#xE909;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="DNS-Cache (Adminrechte)" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ScheduleDnsCheckBox" MinWidth="0" Padding="0" Grid.Row="3" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Papierkorb -->
+                    <FontIcon Grid.Row="4" Grid.Column="0" Glyph="&#xE74D;" FontSize="18" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="Papierkorb" FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ScheduleRecycleBinCheckBox" MinWidth="0" Padding="0" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                    <!-- Intervall, Uhrzeit, Wochentag bzw. Tag im Monat -->
+                    <Grid x:Name="ScheduleDetailGrid" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" ColumnSpacing="12" RowSpacing="10" Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <!-- Wochentag / Tag im Monat: bei "Täglich" auf 0 gesetzt (siehe UpdateScheduleDetailVisibility) -->
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Buttons rechtsbündig auf Höhe von "Intervall" -->
+                        <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <!-- Nur sichtbar, wenn eine Planung eingerichtet ist -->
+                            <Button x:Name="ScheduleRemoveButton" Click="ScheduleRemove_Click" Height="32" Padding="14,0" CornerRadius="6" Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Die eingerichtete Planung aus der Windows-Aufgabenplanung entfernen" AutomationProperties.Name="Planung entfernen">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE711;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Planung entfernen" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ScheduleApplyButton" Click="ScheduleApply_Click" Height="32" Padding="14,0" CornerRadius="6">
+                                <StackPanel x:Name="ScheduleApplyContent" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon x:Name="ScheduleApplyIcon" Glyph="&#xE74E;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ScheduleApplyText" Text="Planung speichern" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Meldungen ("Planung gespeichert." usw.) direkt unter den Buttons, rechtsbündig -->
+                        <TextBlock x:Name="ScheduleStatusText" Grid.Row="1" Grid.Column="2" Text="" FontSize="12" MaxWidth="328" HorizontalAlignment="Right" VerticalAlignment="Top" TextAlignment="Right" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Intervall:" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <local:WheelComboBox x:Name="ScheduleIntervalComboBox" Grid.Row="0" Grid.Column="1" Width="164" HorizontalAlignment="Left" VerticalAlignment="Center" SelectionChanged="ScheduleInterval_SelectionChanged" AutomationProperties.Name="Intervall">
+                            <ComboBoxItem Content="Täglich" Tag="Daily"/>
+                            <ComboBoxItem Content="Wöchentlich" Tag="Weekly" IsSelected="True"/>
+                            <ComboBoxItem Content="Monatlich" Tag="Monthly"/>
+                        </local:WheelComboBox>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Uhrzeit:" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <!-- Uhrzeit als zwei schmale Auswahlfelder (Stunde : Minute) – der TimePicker von Windows lässt sich nicht schmaler machen -->
+                        <Grid Grid.Row="1" Grid.Column="1" Width="164" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <!-- Exakt so breit wie die anderen Felder (140), rechts bündig mit "Intervall" -->
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <local:WheelComboBox x:Name="ScheduleHourComboBox" Grid.Column="0" MinWidth="0" HorizontalAlignment="Stretch" MaxDropDownHeight="320" VerticalAlignment="Center" AutomationProperties.Name="Stunde"/>
+                            <TextBlock Grid.Column="1" Text=":" Margin="4,0" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            <local:WheelComboBox x:Name="ScheduleMinuteComboBox" Grid.Column="2" MinWidth="0" HorizontalAlignment="Stretch" MaxDropDownHeight="320" VerticalAlignment="Center" AutomationProperties.Name="Minute"/>
+                        </Grid>
+
+                        <TextBlock x:Name="ScheduleWeekdayLabel" Grid.Row="2" Grid.Column="0" Text="Wochentag:" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <local:WheelComboBox x:Name="ScheduleWeekdayComboBox" Grid.Row="2" Grid.Column="1" Width="164" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="Wochentag">
+                            <ComboBoxItem Content="Montag" Tag="Monday"/>
+                            <ComboBoxItem Content="Dienstag" Tag="Tuesday"/>
+                            <ComboBoxItem Content="Mittwoch" Tag="Wednesday"/>
+                            <ComboBoxItem Content="Donnerstag" Tag="Thursday"/>
+                            <ComboBoxItem Content="Freitag" Tag="Friday"/>
+                            <ComboBoxItem Content="Samstag" Tag="Saturday"/>
+                            <ComboBoxItem Content="Sonntag" Tag="Sunday" IsSelected="True"/>
+                        </local:WheelComboBox>
+
+                        <TextBlock x:Name="ScheduleMonthDayLabel" Grid.Row="2" Grid.Column="0" Text="Tag im Monat:" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center" Opacity="0"/>
+                        <local:WheelComboBox x:Name="ScheduleMonthDayComboBox" Grid.Row="2" Grid.Column="1" Width="164" MaxDropDownHeight="320" HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed" AutomationProperties.Name="Tag im Monat"
+                                  ToolTipService.ToolTip="Hat ein Monat weniger Tage (z. B. Februar), wird an dessen letztem Tag bereinigt."/>
+                    </Grid>
+
+                    <!-- Status unter den Feldern -->
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============ Seite: Einstellungen / Info ============ -->
+        <ScrollViewer x:Name="SettingsPage" Grid.Row="2" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="0,20,0,0">
+            <StackPanel Margin="20,0,20,20" Spacing="12">
+                <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" Source="Assets/app.ico" Width="40" Height="40" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="Windows Cleaner" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="Schnell, transparent und ohne Schnickschnack – nur bereinigen, was unten beschrieben ist." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border Grid.Column="2" VerticalAlignment="Center" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="10,4">
+                                <TextBlock x:Name="VersionText" Text="Version 1.0" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Windows Cleaner löscht unnötige Zwischendateien – keine Cookies, keine Passwörter, keine persönlichen Dateien." FontSize="13" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Click="GitHubButton_Click" Height="36" Padding="12,0,16,0" CornerRadius="6"
+                                    ToolTipService.ToolTip="GitHub-Profil von gitAvelton öffnen" AutomationProperties.Name="GitHub-Profil öffnen">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <Border Width="24" Height="24" CornerRadius="12" VerticalAlignment="Center">
+                                        <Grid>
+                                            <Image x:Name="GitHubAvatarImage" Width="24" Height="24" Stretch="UniformToFill" VerticalAlignment="Center"/>
+                                            <FontIcon x:Name="GitHubAvatarFallback" Glyph="&#xE774;" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock Text="gitAvelton auf GitHub" FontSize="13" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Click="GitHubRepo_Click" Height="36" Padding="14,0" CornerRadius="6"
+                                    ToolTipService.ToolTip="Repository WindowsCleaner auf GitHub öffnen" AutomationProperties.Name="GitHub-Repository öffnen">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="WindowsCleaner-Repository" FontSize="13" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Was wird genau bereinigt?" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="JunkFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="Temp-Ordner öffnen" AutomationProperties.Name="Temp-Ordner öffnen">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="15" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Text="Junk-Dateien" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Inhalte des Temp-Ordners von Windows inklusive Unterordner. Der Temp-Ordner selbst bleibt bestehen." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="JunkPathText" Text="%TEMP%" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Click="BrowserFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="AppData\Local öffnen (dort liegen die Browser-Ordner)" AutomationProperties.Name="Browser-Ordner öffnen">
+                                    <FontIcon Glyph="&#xE774;" FontSize="15" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Grid.Column="1" Text="Browser-Cache (Edge, Chrome, Firefox, Vivaldi, Opera, Brave)" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock Text="Auf der Bereinigen-Seite erscheinen nur installierte Browser. Bereinigt werden nur deren Cache-Ordner – Cookies, gespeicherte Passwörter, Lesezeichen und Browserverlauf bleiben unangetastet." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="BrowserPathText" Text="…\Microsoft\Edge\User Data\Default\Cache" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="ExplorerFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="Recent-Ordner öffnen" AutomationProperties.Name="Recent-Ordner öffnen">
+                                    <FontIcon Glyph="&#xEC50;" FontSize="15" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Text="Explorer-Verlauf" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Inhalte des Recent-Ordners (zuletzt geöffnete Dateien im Explorer). Die Dateien selbst werden nicht gelöscht, nur ihre Verknüpfungen." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="ExplorerPathText" Text="…\AppData\Roaming\Microsoft\Windows\Recent" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="DnsInfo_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="Infos zum DNS-Cache anzeigen" AutomationProperties.Name="Infos zum DNS-Cache anzeigen">
+                                    <FontIcon Glyph="&#xE909;" FontSize="15" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Text="DNS-Cache" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Leert den DNS-Auflösungscache von Windows. Zuerst wird ohne Adminrechte versucht; ist das nicht möglich, fragt das Programm um Erlaubnis (UAC). Ohne deine Bestätigung passiert nichts." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="DnsPathText" Text="ipconfig /flushdns" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Click="RecycleBinFolder_Click" Width="32" Height="32" Padding="0" Background="Transparent" BorderThickness="0" CornerRadius="6"
+                                        ToolTipService.ToolTip="Papierkorb im Explorer öffnen" AutomationProperties.Name="Papierkorb im Explorer öffnen">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="15" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                </Button>
+                                <TextBlock Text="Papierkorb" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Wird aus Sicherheitsgründen in zwei Schritten geleert: erst scannt das Programm (Lupen-Symbol) und zeigt Anzahl und Größe an, erst ein zweiter Klick auf das dann sichtbare Mülleimer-Symbol leert ihn wirklich. „Alle bereinigen“ lässt den Papierkorb bewusst aus." FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="8,6">
+                                <TextBlock x:Name="BinPathText" Text="shell:RecycleBinFolder" FontFamily="Consolas, Cascadia Mono, Courier New" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="16,14">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Updates" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                        <TextBlock Text="Windows Cleaner prüft nach dem Start automatisch auf neue Versionen bei GitHub und meldet sich, wenn ein Update bereitsteht. Du kannst auch jederzeit manuell prüfen:" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="CheckUpdateButton" Grid.Column="0" Click="CheckUpdate_Click" Height="36" Padding="14,0" CornerRadius="6">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Grid Width="20" Height="20" VerticalAlignment="Center">
+                                        <FontIcon x:Name="UpdateCheckIcon" Glyph="&#xE777;" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                            <FontIcon.RenderTransform>
+                                                <RotateTransform x:Name="UpdateCheckRotation" Angle="0"/>
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                    </Grid>
+                                    <TextBlock Text="Nach Updates suchen" VerticalAlignment="Center" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="UpdateStatusText" Grid.Column="1" Text="" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Window>

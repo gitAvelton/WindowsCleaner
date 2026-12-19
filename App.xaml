@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Application
     x:Class="WindowsCleaner.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -10,7 +10,8 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+            <!-- Auswahlfeld mit Mausrad: gleiches (abgerundetes) Windows-11-Aussehen wie ein normales ComboBox -->
+            <Style TargetType="local:WheelComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
