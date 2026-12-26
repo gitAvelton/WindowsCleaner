@@ -21,10 +21,11 @@ function Get-Images([string]$lang, [string]$clean, [string]$tweaks) {
     foreach ($i in @(@('clean', $clean), @('tweaks', $tweaks))) {
         $rel = "docs/v$Version/$lang-$($i[0]).png"
         if (Test-Path (Join-Path (Split-Path $PSScriptRoot) $rel)) {
-            $out += "`n`n![$($i[1])](https://raw.githubusercontent.com/gitAvelton/WindowsCleaner/master/$rel)"
+            $url = "https://raw.githubusercontent.com/gitAvelton/WindowsCleaner/master/$rel"
+            $out += "<a href=`"$url`"><img src=`"$url`" alt=`"$($i[1])`" width=`"49%`"></a> "
         }
     }
-    $out
+    if ($out) { "`n`n<p>$($out.Trim())</p>" }   # nebeneinander, Klick öffnet die Originalgröße
 }
 
 $issues = 'https://github.com/gitAvelton/WindowsCleaner/issues/new'
