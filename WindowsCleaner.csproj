@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
 	<ApplicationIcon>Assets\app.ico</ApplicationIcon>
 	<WindowsPackageType>None</WindowsPackageType>
@@ -16,7 +16,7 @@
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
-	<Version>1.1</Version>
+	<Version>1.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -34,6 +34,13 @@
     <Content Include="Assets\BrowserIcons\Vivaldi.png"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <Content Include="Assets\BrowserIcons\Opera.png"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
     <Content Include="Assets\BrowserIcons\Brave.png"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+    <Content Include="Assets\Tweaks\*.png;Assets\Tweaks\*.gif"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content>
+  </ItemGroup>
+
+  <!-- Neuerungen je Version; WithCulture=false, sonst landet "de" in einer eigenen Sprach-DLL -->
+  <ItemGroup>
+    <EmbeddedResource Include="ReleaseNotes\de.md" LogicalName="ReleaseNotes.de" WithCulture="false" />
+    <EmbeddedResource Include="ReleaseNotes\en.md" LogicalName="ReleaseNotes.en" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

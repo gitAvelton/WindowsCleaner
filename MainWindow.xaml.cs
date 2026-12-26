@@ -62,21 +62,21 @@ namespace WindowsCleaner
             public POINT ptMaxTrackSize;
         }
 
-        private static readonly CultureInfo DeDe = CultureInfo.GetCultureInfo("de-DE");
+        // Zahlen und Datum in der Sprache der Oberfläche (de-DE bzw. Englisch).
+        private static CultureInfo UiFormat => Loc.Culture;
 
         private readonly SolidColorBrush _orangeBrush = new(Color.FromArgb(255, 255, 165, 0));
         private readonly SolidColorBrush _greenBrush = new(Color.FromArgb(255, 76, 175, 80));
         private readonly SolidColorBrush _blueBrush = new(Color.FromArgb(255, 33, 150, 243));
         private readonly SolidColorBrush _transparentBrush = new(Colors.Transparent);
-        private Brush GrayBrush => (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
-        private Brush PrimaryBrush => (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-        private Brush AccentBrush => (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        private Brush GrayBrush => ThemeBrush("TextFillColorSecondaryBrush");
+        private Brush PrimaryBrush => ThemeBrush("TextFillColorPrimaryBrush");
+        private Brush AccentBrush => ThemeBrush("AccentFillColorDefaultBrush");
         // Ausgewählter Tab = Hover-Farbe (Subtle, kein Akzent/Lila). Hover und
         // Gedrückt laufen über die Standard-Visual-States der Buttons – das
         // wird im Dark Mode heller, im Light Mode dunkler, wie bei allen Buttons.
-        private Brush TabSelectedBrush => (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"];
+        private Brush TabSelectedBrush => ThemeBrush("SubtleFillColorSecondaryBrush");
 
-        private readonly Dictionary<TextBlock, CancellationTokenSource> _fadeTokens = new();
         private readonly List<Button> _allButtons;
         private readonly List<string> _detectedBrowsers = new();
 
@@ -91,11 +91,11 @@ namespace WindowsCleaner
         // darf es vorübergehend wachsen und danach wieder auf diese Größe zurück.
         private int _homeWidth;
         private int _homeHeight;
+        private Windows.Graphics.SizeInt32? _automaticSize;   // zuletzt vom Programm gesetzte Fenstergröße
         private bool _fittingWindow;
         private bool _updateChecked;
         private bool _updateCheckRunning;
         private bool _isBusy;
-        private bool _recycleBinPending;
         private long _totalBytesFreed;
         private int _totalFilesDeleted;
 
@@ -117,7 +117,7 @@ namespace WindowsCleaner
             _allButtons = new List<Button>
             {
                 JunkButton, BrowserButton,
-                ExplorerButton, DnsButton, BinButton, CleanAllButton
+                ExplorerButton, DnsButton, UpdatesButton, BinButton, CleanAllButton
             };
 
             _hwnd = WindowNative.GetWindowHandle(this);
@@ -138,22 +138,24 @@ namespace WindowsCleaner
             _newWndProc = new WinProc(WindowProc);
             _oldWndProc = SetWindowProc(_hwnd, _newWndProc);
 
+            this.Title = "Windows Cleaner";   // für Taskleiste und Alt+Tab
             this.ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            VersionText.Text = $"Version {DisplayVersion(GitHubUpdater.GetCurrentVersion())}";
+            VersionText.Text = Loc.Format("Settings_Version", DisplayVersion(GitHubUpdater.GetCurrentVersion()));
+            FillWeekdayNames();
             FillSettingsPaths();
             BuildBrowserTiles();
             _ = LoadGitHubAvatarAsync();
 
-            UpdateTitleBarColors();
+            InitTheme();
             if (this.Content is FrameworkElement rootElement)
             {
-                rootElement.ActualThemeChanged += (s, e) => UpdateTitleBarColors();
                 rootElement.Loaded += (s, e) =>
                 {
                     // Fenster wurde bereits vor Activate() zentriert – hier nur
                     // die verzögerte Update-Prüfung, damit der Start schnell bleibt.
+                    _ = ShowNewsAfterUpdateAsync();
                     MainWindow_Loaded_CheckUpdate(s, e);
                     // Akzentstrich des Start-Tabs: Vor dem ersten Laden ist das
                     // Layout noch nicht fertig, daher hier noch einmal setzen.
@@ -164,12 +166,19 @@ namespace WindowsCleaner
             this.Closed += (s, e) =>
             {
                 _uptimeTimer?.Stop();
+                _estimateTimer?.Stop();
+                _repairClock?.Stop();
                 _repairCts?.Cancel();
                 _historyWatcher?.Dispose();
                 _historyDebounce?.Stop();
             };
 
+            InitCloseGuard();
+            StartEstimateTimer();
             StartHistoryWatcher();
+            InitLanguageSelection();
+            InitNavPane();
+            InitTweakHints();
 
             App.LogStartup("MainWindow: Seiten laden");
             ShowPage("Clean");
@@ -187,6 +196,16 @@ namespace WindowsCleaner
             App.LogStartup("MainWindow: Konstruktor fertig");
         }
 
+        /// <summary>Wochentage im Planung-Tab in der Sprache der Oberfläche.</summary>
+        private void FillWeekdayNames()
+        {
+            foreach (var obj in ScheduleWeekdayComboBox.Items)
+            {
+                if (obj is ComboBoxItem item && Enum.TryParse(item.Tag?.ToString(), out DayOfWeek day))
+                    item.Content = Loc.DayName(day);
+            }
+        }
+
         private static string DisplayVersion(Version version)
         {
             if (version.Revision != 0) return version.ToString();
@@ -202,6 +221,8 @@ namespace WindowsCleaner
 
             JunkPathText.Text = Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar);
             ExplorerPathText.Text = Path.Combine(roaming, @"Microsoft\Windows\Recent");
+            UpdatesDownloadPathText.Text = UpdateCleanupService.DownloadFolder;
+            UpdatesDeliveryPathText.Text = UpdateCleanupService.DeliveryOptimizationCache;
             BrowserPathText.Text = string.Join("\n", new[]
             {
                 Path.Combine(local, @"Microsoft\Edge\User Data\*\Cache"),
@@ -245,7 +266,7 @@ namespace WindowsCleaner
             {
                 BrowserTilesGrid.Children.Add(new TextBlock
                 {
-                    Text = "Keine unterstützten Browser gefunden.",
+                    Text = Loc.Get("Browser_NoneFound"),
                     FontSize = 12,
                     Foreground = GrayBrush
                 });
@@ -315,8 +336,8 @@ namespace WindowsCleaner
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalContentAlignment = HorizontalAlignment.Center
             };
-            ToolTipService.SetToolTip(button, $"Nur den Cache von {browser} bereinigen");
-            AutomationProperties.SetName(button, $"Nur {browser}-Cache bereinigen");
+            ToolTipService.SetToolTip(button, Loc.Format("Browser_OnlyTip", browser));
+            AutomationProperties.SetName(button, Loc.Format("Browser_OnlyName", browser));
             button.Click += BrowserButton_Click;
             return button;
         }
@@ -372,7 +393,7 @@ namespace WindowsCleaner
 
                 // Startgröße = Mindestgröße: Fenster lässt sich nicht kleiner
                 // ziehen als diese Größe (mit dem 20er-Padding rundum).
-                int targetWidth = Math.Max(contentWidth + frameWidthOffset, (int)Math.Ceiling(660 * scale));
+                int targetWidth = Math.Max(contentWidth + frameWidthOffset, (int)Math.Ceiling(880 * scale)); // 216 Seitenleiste + Inhalt
                 int targetHeight = contentHeight + frameHeightOffset;
 
                 // Nie größer als der sichtbare Bildschirmbereich (Taskleiste ausgenommen) –
@@ -388,6 +409,7 @@ namespace WindowsCleaner
                 _homeHeight = targetHeight;
                 _minWidth = targetWidth;
                 _minHeight = targetHeight;
+                _automaticSize = new Windows.Graphics.SizeInt32(targetWidth, targetHeight);
 
                 AppWindow.Resize(new Windows.Graphics.SizeInt32(targetWidth, targetHeight));
 
@@ -447,8 +469,17 @@ namespace WindowsCleaner
 
                     bool maximized = AppWindow.Presenter is OverlappedPresenter op &&
                                      op.State == OverlappedPresenterState.Maximized;
-                    if (!maximized && (AppWindow.Size.Width != newWidth || AppWindow.Size.Height != newHeight))
+                    var size = AppWindow.Size;
+                    // Hat der Nutzer das Fenster selbst größer gezogen, bleibt es so; nur wachsen, wenn etwas nicht hineinpasst.
+                    bool automatic = _automaticSize == null || (size.Width == _automaticSize.Value.Width && size.Height == _automaticSize.Value.Height);
+                    if (!automatic)
+                    {
+                        newWidth = Math.Max(newWidth, size.Width);
+                        newHeight = Math.Max(newHeight, size.Height);
+                    }
+                    if (!maximized && (size.Width != newWidth || size.Height != newHeight))
                         AppWindow.Resize(new Windows.Graphics.SizeInt32(newWidth, newHeight));
+                    if (automatic) _automaticSize = AppWindow.Size;
                 }
                 catch (Exception ex)
                 {
@@ -512,7 +543,19 @@ namespace WindowsCleaner
 
         private void TabButton_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button button && button.Tag is string page)
+            if (sender is not Button button || button.Tag is not string page)
+                return;
+
+            // Unterpunkte des Verlaufs: "History:Clean" / "History:Repair".
+            if (page.StartsWith("History:", StringComparison.Ordinal))
+                ShowPage("History", page.Substring("History:".Length));
+            else if (page == "History")
+            {
+                // Bleibt offen, bis ein anderer Tab gewählt wird.
+                if (_currentPage != "History")
+                    ShowPage("History", _activeHistorySubTab);
+            }
+            else
                 ShowPage(page);
         }
 
@@ -524,11 +567,16 @@ namespace WindowsCleaner
             RepairPage.Visibility = page == "Repair" ? Visibility.Visible : Visibility.Collapsed;
             SchedulePage.Visibility = page == "Schedule" ? Visibility.Visible : Visibility.Collapsed;
             SettingsPage.Visibility = page == "Settings" ? Visibility.Visible : Visibility.Collapsed;
+            TweaksRoot.Visibility = page == "Tweaks" ? Visibility.Visible : Visibility.Collapsed;
+            ShortcutsPage.Visibility = page == "Shortcuts" ? Visibility.Visible : Visibility.Collapsed;
 
+            if (page != "Shortcuts") StopKeyRecording();
             _currentPage = page;
             StyleMainTabs();
 
-            if (page == "History")
+            if (page == "Clean")
+                _ = RefreshEstimatesAsync();
+            else if (page == "History")
             {
                 _activeHistorySubTab = historySubTab;
                 UpdateHistorySubTabUI();
@@ -538,6 +586,12 @@ namespace WindowsCleaner
                 LoadRepairHistoryState();
             else if (page == "Schedule")
                 LoadScheduleState();
+            else if (page == "Tweaks")
+                RefreshTweaks();
+            else if (page == "Shortcuts")
+                BuildShortcutsPage();
+            else if (page == "Settings")
+                BuildReleaseNotes();
         }
 
         private string _currentPage = "Clean";
@@ -545,11 +599,196 @@ namespace WindowsCleaner
         private void StyleMainTabs()
         {
             StyleTabButton(CleanTabButton, _currentPage == "Clean");
-            StyleTabButton(HistoryTabButton, _currentPage == "History");
             StyleTabButton(SystemInfoTabButton, _currentPage == "SystemInfo");
             StyleTabButton(RepairTabButton, _currentPage == "Repair");
             StyleTabButton(ScheduleTabButton, _currentPage == "Schedule");
             StyleTabButton(SettingsTabButton, _currentPage == "Settings");
+            StyleTabButton(TweaksTabButton, _currentPage == "Tweaks");
+            StyleTabButton(ShortcutsTabButton, _currentPage == "Shortcuts");
+
+            // Verlauf: Die Unterpunkte sind zu sehen, solange die Seite offen ist; markiert ist der gewählte Unterpunkt.
+            bool historyOpen = _currentPage == "History";
+            StyleTabButton(HistoryTabButton, false);
+            StyleTabButton(HistoryCleanSubTab, historyOpen && _activeHistorySubTab == "Clean");
+            StyleTabButton(HistoryRepairSubTab, historyOpen && _activeHistorySubTab == "Repair");
+            SlideHistoryNav(historyOpen);
+            if (historyOpen)
+                ShowWithFade(HistoryNavGroup, _navCollapsed);
+        }
+
+        private const double HistoryNavHeight = 80;   // zwei Untertabs (36) mit je 4 Abstand darüber
+        private bool _historyNavOpen;
+        private Storyboard? _historyNavStoryboard;
+
+        /// <summary>Untertabs fahren unter "Verlauf" heraus bzw. wieder hinein; die Tabs darunter rücken mit.</summary>
+        private void SlideHistoryNav(bool open)
+        {
+            if (_historyNavOpen == open) return;
+            _historyNavOpen = open;
+
+            double from = HistoryNavHost.Visibility == Visibility.Visible ? HistoryNavHost.ActualHeight : 0;
+            double to = open ? HistoryNavHeight : 0;
+            _historyNavStoryboard?.Stop();
+            HistoryNavHost.Height = from;
+            HistoryNavHost.Visibility = Visibility.Visible;
+
+            var storyboard = new Storyboard();
+            void Animate(DependencyObject target, string property, double start, double end, bool layout = false)
+            {
+                var animation = new DoubleAnimation
+                {
+                    From = start,
+                    To = end,
+                    Duration = new Duration(TimeSpan.FromMilliseconds(200)),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                    EnableDependentAnimation = layout
+                };
+                Storyboard.SetTarget(animation, target);
+                Storyboard.SetTargetProperty(animation, property);
+                storyboard.Children.Add(animation);
+            }
+            Animate(HistoryNavHost, "Height", from, to, layout: true);
+            Animate(HistoryNavSlide, "Y", from - HistoryNavHeight, to - HistoryNavHeight, layout: true);
+            Animate(HistoryNavChevron, "Opacity", 1 - from / HistoryNavHeight, open ? 0 : 1);
+            if (!open) Animate(HistoryNavGroup, "Opacity", 1, 0);
+
+            storyboard.Completed += (_, _) =>
+            {
+                if (_historyNavStoryboard != storyboard) return;
+                HistoryNavHost.Height = open ? double.NaN : 0;
+                HistoryNavSlide.Y = 0;
+                // Offen kein Pfeil: Der Bereich lässt sich nicht von Hand zuklappen.
+                HistoryNavChevron.Opacity = open ? 0 : 1;
+                if (!open)
+                {
+                    HistoryNavHost.Visibility = Visibility.Collapsed;
+                    HistoryNavGroup.Visibility = Visibility.Collapsed;
+                    HistoryNavGroup.Opacity = 1;
+                }
+                storyboard.Stop();
+                _historyNavStoryboard = null;
+            };
+            _historyNavStoryboard = storyboard;
+            storyboard.Begin();
+        }
+        // ------------------------------------------------------------------
+        // Seitenleiste ein-/ausklappen (wie im Task-Manager): eingeklappt nur Symbole
+        // ------------------------------------------------------------------
+        private const double NavExpandedWidth = 216;
+        private const double NavCollapsedWidth = 52;
+        private bool _navCollapsed;
+
+        private void InitNavPane()
+        {
+            bool collapsed = false;
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\WindowsCleaner");
+                collapsed = key?.GetValue("NavCollapsed") is int value && value == 1;
+            }
+            catch
+            {
+            }
+            SetNavCollapsed(collapsed, animate: false);
+        }
+
+        private void NavToggle_Click(object sender, RoutedEventArgs e)
+        {
+            SetNavCollapsed(!_navCollapsed, animate: true);
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\WindowsCleaner");
+                key.SetValue("NavCollapsed", _navCollapsed ? 1 : 0, Microsoft.Win32.RegistryValueKind.DWord);
+            }
+            catch (Exception ex)
+            {
+                App.LogError("Seitenleiste speichern", ex);
+            }
+        }
+
+        private IEnumerable<Button> NavButtons() => new[]
+        {
+            CleanTabButton, ScheduleTabButton, HistoryTabButton, HistoryCleanSubTab, HistoryRepairSubTab,
+            RepairTabButton, TweaksTabButton, SystemInfoTabButton, ShortcutsTabButton, SettingsTabButton
+        };
+
+        /// <summary>Beschriftung eines Seitenleisten-Eintrags (TextBlock im Inhalt des Buttons).</summary>
+        private static TextBlock? NavLabel(Button button)
+        {
+            StackPanel? panel = button.Content as StackPanel
+                                ?? (button.Content as Grid)?.Children.OfType<StackPanel>().FirstOrDefault();
+            return panel?.Children.OfType<TextBlock>().FirstOrDefault();
+        }
+
+        private void SetNavCollapsed(bool collapsed, bool animate)
+        {
+            _navCollapsed = collapsed;
+            double target = collapsed ? NavCollapsedWidth : NavExpandedWidth;
+
+            foreach (var button in NavButtons())
+            {
+                var label = NavLabel(button);
+                if (label == null) continue;
+
+                // Eingeklappt: Name als Tooltip.
+                bool isSubTab = button == HistoryCleanSubTab || button == HistoryRepairSubTab;
+                string name = isSubTab ? $"{Loc.Get("Tab_History")} – {label.Text}" : label.Text;
+                ToolTipService.SetToolTip(button, collapsed ? name : null);
+
+                if (collapsed)
+                    label.Visibility = Visibility.Collapsed;
+            }
+            HistoryNavChevron.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            LayoutRestartBadge(collapsed);
+            // Unterpunkte des Verlaufs: eingerückt unter dem Text, in der schmalen Leiste direkt unter dem Symbol
+            if (collapsed) HistoryNavChildren.Margin = new Thickness(0, 4, 0, 0);
+            StyleMainTabs();
+
+            // Tooltip sagt, was ein Klick auslöst.
+            string toggleText = Loc.Get(collapsed ? "Nav_Open" : "Nav_Close");
+            ToolTipService.SetToolTip(NavToggleButton, toggleText);
+            AutomationProperties.SetName(NavToggleButton, toggleText);
+
+            void ShowLabels()
+            {
+                if (_navCollapsed) return;
+                HistoryNavChildren.Margin = new Thickness(26, 4, 0, 0);
+                foreach (var button in NavButtons())
+                {
+                    var label = NavLabel(button);
+                    if (label == null || label.Visibility == Visibility.Visible) continue;
+                    label.Visibility = Visibility.Visible;
+                    if (animate) FadeIn(label);
+                }
+                StyleMainTabs();
+            }
+
+            if (!animate)
+            {
+                NavPane.Width = target;
+                ShowLabels();
+                return;
+            }
+
+            var animation = new DoubleAnimation
+            {
+                From = NavPane.ActualWidth > 0 ? NavPane.ActualWidth : NavPane.Width,
+                To = target,
+                Duration = new Duration(TimeSpan.FromMilliseconds(200)),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                EnableDependentAnimation = true
+            };
+            Storyboard.SetTarget(animation, NavPane);
+            Storyboard.SetTargetProperty(animation, "Width");
+            var storyboard = new Storyboard();
+            storyboard.Children.Add(animation);
+            storyboard.Completed += (_, _) =>
+            {
+                storyboard.Stop();
+                NavPane.Width = target;
+                ShowLabels();
+            };
+            storyboard.Begin();
         }
 
         private void StyleTabButton(Button button, bool selected)
@@ -580,9 +819,7 @@ namespace WindowsCleaner
         {
             if (HistoryCleanSubTab != null && HistoryRepairSubTab != null)
             {
-                // Gleiche Optik wie die Haupt-Tabs.
-                StyleTabButton(HistoryCleanSubTab, _activeHistorySubTab == "Clean");
-                StyleTabButton(HistoryRepairSubTab, _activeHistorySubTab == "Repair");
+                StyleMainTabs();
 
                 HistoryCleanContent.Visibility = _activeHistorySubTab == "Clean" ? Visibility.Visible : Visibility.Collapsed;
                 HistoryRepairContent.Visibility = _activeHistorySubTab == "Repair" ? Visibility.Visible : Visibility.Collapsed;
@@ -609,7 +846,7 @@ namespace WindowsCleaner
             {
                 if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
                 {
-                    _ = ShowMessage(status, "Ordner nicht gefunden", GrayBrush);
+                    _ = ShowMessage(status, Loc.Get("Status_FolderNotFound"), GrayBrush);
                     return;
                 }
 
@@ -621,7 +858,7 @@ namespace WindowsCleaner
             catch (Exception ex)
             {
                 Debug.WriteLine($"Ordner öffnen fehlgeschlagen: {ex.Message}");
-                _ = ShowMessage(status, "Ordner konnte nicht geöffnet werden", _orangeBrush);
+                _ = ShowMessage(status, Loc.Get("Status_FolderOpenFailed"), _orangeBrush);
             }
         }
 
@@ -639,6 +876,9 @@ namespace WindowsCleaner
         private void ExplorerFolder_Click(object sender, RoutedEventArgs e) =>
             OpenFolder(GetRecentFolderPath(), ExplorerStatusText);
 
+        private void UpdatesFolder_Click(object sender, RoutedEventArgs e) =>
+            OpenFolder(UpdateCleanupService.DownloadFolder, UpdatesStatusText);
+
         private void DnsInfo_Click(object sender, RoutedEventArgs e) => ShowPage("Settings");
 
         private void RecycleBinFolder_Click(object sender, RoutedEventArgs e)
@@ -650,7 +890,7 @@ namespace WindowsCleaner
             catch (Exception ex)
             {
                 Debug.WriteLine($"Papierkorb öffnen fehlgeschlagen: {ex.Message}");
-                _ = ShowMessage(BinStatusText, "Papierkorb konnte nicht geöffnet werden", _orangeBrush);
+                _ = ShowMessage(BinStatusText, Loc.Get("Status_BinOpenFailed"), _orangeBrush);
             }
         }
 
@@ -658,25 +898,39 @@ namespace WindowsCleaner
         // Bereinigungs-Aktionen
         // ------------------------------------------------------------------
 
-        private void SetBusy(bool busy)
+        private const int BusyButtonsDelayMs = 300, BusyButtonsMinMs = 500;
+        private int _busyVersion;
+        private long _buttonsGrayAt;
+
+        /// <summary>
+        /// Sperrt weitere Klicks sofort. Ausgegraut werden die Knöpfe erst, wenn die Arbeit spürbar dauert, und dann
+        /// für eine Mindestzeit – sonst würden sie bei schnellen Aktionen nur kurz aufblitzen.
+        /// </summary>
+        private async void SetBusy(bool busy)
         {
             _isBusy = busy;
+            int version = ++_busyVersion;
+            bool gray = !CleanAllButton.IsEnabled;
+            if (busy == gray) return;
+            int wait = busy ? BusyButtonsDelayMs : (int)Math.Max(0, BusyButtonsMinMs - (Environment.TickCount64 - _buttonsGrayAt));
+            if (wait > 0) await Task.Delay(wait);
+            if (version != _busyVersion) return;
+            if (busy) _buttonsGrayAt = Environment.TickCount64;
             foreach (var button in _allButtons)
                 button.IsEnabled = !busy;
         }
-
         private static string FormatSize(long bytes)
         {
             if (bytes < 1024)
                 return $"{bytes} B";
             if (bytes < 1024L * 1024)
-                return $"{(bytes / 1024.0).ToString("N1", DeDe)} KB";
+                return $"{(bytes / 1024.0).ToString("N1", UiFormat)} KB";
             if (bytes < 1024L * 1024 * 1024)
-                return $"{(bytes / (1024.0 * 1024)).ToString("N1", DeDe)} MB";
-            return $"{(bytes / (1024.0 * 1024 * 1024)).ToString("N2", DeDe)} GB";
+                return $"{(bytes / (1024.0 * 1024)).ToString("N1", UiFormat)} MB";
+            return $"{(bytes / (1024.0 * 1024 * 1024)).ToString("N2", UiFormat)} GB";
         }
 
-        private static string FormatCount(long count) => count.ToString("N0", DeDe);
+        private static string FormatCount(long count) => count.ToString("N0", UiFormat);
 
         private void AddToTotal(CleanResult result)
         {
@@ -738,7 +992,7 @@ namespace WindowsCleaner
 
                 // Neue Einträge der Planung zur Sitzungssumme addieren.
                 var newScheduled = HistoryStore.Load()
-                    .Where(en => en.Trigger == "Geplant" && en.Timestamp > _scheduledSeenUntil)
+                    .Where(en => en.Trigger == HistoryTriggers.Scheduled && en.Timestamp > _scheduledSeenUntil)
                     .ToList();
                 if (newScheduled.Count > 0)
                 {
@@ -746,6 +1000,7 @@ namespace WindowsCleaner
                     _totalBytesFreed += newScheduled.Sum(en => en.BytesFreed);
                     _totalFilesDeleted += newScheduled.Sum(en => en.FilesDeleted);
                     UpdateTotalTexts();
+                    _ = RefreshEstimatesAsync(force: true);
                 }
 
                 if (HistoryPage.Visibility == Visibility.Visible)
@@ -761,8 +1016,8 @@ namespace WindowsCleaner
         {
             TotalFreedText.Text = FormatSize(_totalBytesFreed);
             TotalDetailText.Text = _totalFilesDeleted == 0
-                ? "Noch nichts bereinigt"
-                : $"{FormatCount(_totalFilesDeleted)} {(_totalFilesDeleted == 1 ? "Datei" : "Dateien")} in dieser Sitzung gelöscht";
+                ? Loc.Get("Clean_NothingYet")
+                : Loc.Format("Total_FilesDeleted", Loc.Files(_totalFilesDeleted));
         }
 
         private static void RecordHistory(string category, CleanResult result, string trigger)
@@ -787,7 +1042,7 @@ namespace WindowsCleaner
             // Bewusst ohne Fehlerzähler: In Benutzung befindliche Dateien
             // werden einfach übersprungen – gemeldet wird nur, was gelöscht wurde.
             string msg = prefix != null ? $"{prefix}: " : "";
-            msg += $"{FormatCount(result.FilesDeleted)} Dateien gelöscht";
+            msg += Loc.Format("Status_Deleted", Loc.Files(result.FilesDeleted));
             if (result.BytesFreed > 0)
                 msg += $" · {FormatSize(result.BytesFreed)}";
             _ = ShowMessage(status, msg, _greenBrush);
@@ -797,24 +1052,24 @@ namespace WindowsCleaner
         }
 
         private async Task<CleanResult> CleanDirectoryAsync(string path, TextBlock status, string emptyMessage,
-            string category, string trigger = "Einzeln")
+            string category, string trigger = HistoryTriggers.Single)
         {
-            _ = ShowMessage(status, "Wird bereinigt...", _blueBrush);
+            _ = ShowMessage(status, Loc.Get("Status_Cleaning"), _blueBrush);
             var result = await Task.Run(() => CleanerService.CleanDirectory(path));
             ReportResult(status, result, emptyMessage, category, trigger);
             return result;
         }
 
-        private async Task<CleanResult> CleanBrowserAsync(string browser, string trigger = "Einzeln")
+        private async Task<CleanResult> CleanBrowserAsync(string browser, string trigger = HistoryTriggers.Single)
         {
             var paths = await Task.Run(() => BrowserCacheService.GetCachePaths(browser));
             if (paths.Count == 0)
             {
-                _ = ShowMessage(BrowserStatusText, $"{browser}: nicht gefunden", GrayBrush);
+                _ = ShowMessage(BrowserStatusText, Loc.Format("Browser_NotFound", browser), GrayBrush);
                 return CleanResult.Zero;
             }
 
-            _ = ShowMessage(BrowserStatusText, $"{browser} wird bereinigt...", _blueBrush);
+            _ = ShowMessage(BrowserStatusText, Loc.Format("Browser_Cleaning", browser), _blueBrush);
             var result = await Task.Run(() =>
             {
                 long bytes = 0;
@@ -829,120 +1084,80 @@ namespace WindowsCleaner
                 return new CleanResult(bytes, files, failed);
             });
 
-            ReportResult(BrowserStatusText, result, $"{browser}: kein weiterer Cache",
-                $"Browser-Cache · {browser}", trigger, prefix: browser);
+            ReportResult(BrowserStatusText, result, Loc.Format("Browser_NoMoreCache", browser),
+                HistoryCategories.Browser(browser), trigger, prefix: browser);
             return result;
         }
 
-        /// <summary>
-        /// Papierkorb in zwei Schritten: 1. Klick scannt und zeigt Anzahl/Größe,
-        /// 2. Klick (Mülleimer-Symbol) leert wirklich.
-        /// </summary>
-        private async Task ScanOrEmptyRecycleBinAsync()
+        /// <summary>Papierkorb leeren. Anzahl und Größe stehen schon vorher neben dem Knopf.</summary>
+        private async Task EmptyRecycleBinAsync()
         {
-            if (!_recycleBinPending)
-            {
-                _ = ShowMessage(BinStatusText, "Papierkorb wird gescannt...", _blueBrush);
-                var scan = await Task.Run(() => CleanerService.QueryRecycleBin());
-
-                if (!scan.Ok || scan.Items <= 0)
-                {
-                    ResetRecycleBinButton();
-                    _ = ShowMessage(BinStatusText, "Papierkorb ist leer", GrayBrush);
-                    return;
-                }
-
-                _recycleBinPending = true;
-                BinButtonIcon.Glyph = "\uE74D"; // Mülleimer
-                ToolTipService.SetToolTip(BinButton, "Papierkorb jetzt wirklich leeren");
-                AutomationProperties.SetName(BinButton, "Papierkorb jetzt leeren");
-
-                // Diese Meldung bleibt stehen (kein Ausblenden), bis geleert wird.
-                // Laufende/verzögerte Zwischenmeldungen ("wird gescannt...") verwerfen.
-                _statusVersion[BinStatusText] = (_statusVersion.TryGetValue(BinStatusText, out int bv) ? bv : 0) + 1;
-                _busyShownAt.Remove(BinStatusText);
-                CancelFade(BinStatusText);
-                BinStatusText.Foreground = _orangeBrush;
-                BinStatusText.Opacity = 1.0;
-                BinStatusText.Text =
-                    $"{FormatCount(scan.Items)} Dateien · {FormatSize(scan.Bytes)} – erneut klicken zum Leeren";
-                EnsureContentVisible();
-                return;
-            }
-
-            // Zweiter Klick: frisch abfragen, dann leeren.
+            _ = ShowMessage(BinStatusText, Loc.Get("Bin_Emptying"), _blueBrush);
             var query = await Task.Run(() => CleanerService.QueryRecycleBin());
             if (!query.Ok || query.Items <= 0)
             {
-                ResetRecycleBinButton();
-                _ = ShowMessage(BinStatusText, "Papierkorb ist leer", GrayBrush);
+                _ = ShowMessage(BinStatusText, Loc.Get("Bin_Empty"), GrayBrush);
                 return;
             }
 
-            _ = ShowMessage(BinStatusText, "Papierkorb wird geleert...", _orangeBrush);
-            bool emptied = await Task.Run(() => CleanerService.EmptyRecycleBin());
-            ResetRecycleBinButton();
-
-            if (!emptied)
+            if (!await Task.Run(() => CleanerService.EmptyRecycleBin()))
             {
-                _ = ShowMessage(BinStatusText, "Papierkorb konnte nicht vollständig geleert werden", _orangeBrush);
+                _ = ShowMessage(BinStatusText, Loc.Get("Bin_EmptyFailed"), _orangeBrush);
                 return;
             }
 
-            var result = new CleanResult(query.Bytes,
-                (int)Math.Min(int.MaxValue, query.Items), 0);
-            string msg = "Papierkorb wurde geleert";
+            var result = new CleanResult(query.Bytes, (int)Math.Min(int.MaxValue, query.Items), 0);
+            string msg = Loc.Get("Bin_Emptied");
             if (result.BytesFreed > 0)
                 msg += $" · {FormatSize(result.BytesFreed)}";
             _ = ShowMessage(BinStatusText, msg, _greenBrush);
-
-            if (result.FilesDeleted > 0 || result.BytesFreed > 0)
-            {
-                AddToTotal(result);
-                RecordHistory("Papierkorb", result, "Einzeln");
-            }
+            AddToTotal(result);
+            RecordHistory(HistoryCategories.RecycleBin, result, HistoryTriggers.Single);
         }
-
-        private void ResetRecycleBinButton()
+        private async Task FlushDnsAsync(TextBlock status, string trigger = HistoryTriggers.Single)
         {
-            _recycleBinPending = false;
-            BinButtonIcon.Glyph = "\uE721"; // Lupe
-            ToolTipService.SetToolTip(BinButton, "Zuerst scannen – danach zum Leeren erneut klicken");
-            AutomationProperties.SetName(BinButton, "Papierkorb scannen, dann leeren");
-        }
-
-        private async Task FlushDnsAsync(TextBlock status, string trigger = "Einzeln")
-        {
-            _ = ShowMessage(status,
-                CleanerService.IsElevated()
-                    ? "DNS wird geleert..."
-                    : "DNS wird geleert (ohne Adminrechte versucht)...",
-                _blueBrush);
-
-            var (exitCode, cancelled) = await Task.Run(() => CleanerService.FlushDnsCache());
-
-            if (cancelled)
+            _ = ShowMessage(status, Loc.Get("Dns_Flushing"), _blueBrush);
+            var result = await Task.Run(() => CleanerService.FlushDnsWithCheck(ElevationMessages(status, "Dns_Flushing")));
+            switch (result)
             {
-                _ = ShowMessage(status, "Abgebrochen – keine Adminrechte erteilt", GrayBrush);
-            }
-            else if (exitCode == 0)
-            {
-                _ = ShowMessage(status, "DNS-Cache geleert", _greenBrush);
-                HistoryStore.Add(new HistoryEntry(DateTimeOffset.Now, "DNS-Cache", 0, 0, 0, trigger));
-            }
-            else
-            {
-                _ = ShowMessage(status, exitCode == -1 ? "DNS-Cache konnte nicht geleert werden" : $"DNS-Cache konnte nicht geleert werden (Fehlercode {exitCode})", _orangeBrush);
+                case DnsFlushResult.Empty:
+                    _ = ShowMessage(status, Loc.Get("Dns_Empty"), GrayBrush);
+                    break;
+                case DnsFlushResult.Cancelled:
+                    _ = ShowMessage(status, Loc.Get("Dns_CancelledNoAdmin"), GrayBrush);
+                    break;
+                case DnsFlushResult.Flushed:
+                    _ = ShowMessage(status, Loc.Get("Dns_Flushed"), _greenBrush);
+                    HistoryStore.Add(new HistoryEntry(DateTimeOffset.Now, HistoryCategories.Dns, 0, 0, 0, trigger));
+                    break;
+                default:
+                    _ = ShowMessage(status, Loc.Get("Dns_Failed"), _orangeBrush);
+                    break;
             }
         }
+
+        /// <summary>
+        /// Meldungen rund um die Adminabfrage: Der Hinweis steht nur, solange Windows fragt. Ist sie bestätigt,
+        /// verschwindet er sofort; dauert die Arbeit danach spürbar, erscheint die normale Zwischenmeldung.
+        /// </summary>
+        private Action<ElevationStep> ElevationMessages(TextBlock status, string workingKey) =>
+            step => DispatcherQueue.TryEnqueue(() =>
+            {
+                if (step == ElevationStep.Asking)
+                {
+                    _ = ShowMessage(status, Loc.Get("Status_AskingAdmin"), _blueBrush);
+                    return;
+                }
+                _ = ShowMessage(status, Loc.Get(workingKey), _blueBrush, dropCurrent: true);
+            });
 
         private async void CleanJunk_Click(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
             SetBusy(true);
-            try { await CleanDirectoryAsync(Path.GetTempPath(), JunkStatusText, "Keine weiteren Junk-Dateien", "Junk-Dateien"); }
-            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(JunkStatusText, "Fehler beim Bereinigen", _orangeBrush); }
-            finally { SetBusy(false); }
+            try { await CleanDirectoryAsync(Path.GetTempPath(), JunkStatusText, Loc.Get("Junk_NoMore"), HistoryCategories.Junk); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(JunkStatusText, Loc.Get("Status_CleanError"), _orangeBrush); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(JunkSizeText); }
         }
 
         private async void BrowserButton_Click(object sender, RoutedEventArgs e)
@@ -951,8 +1166,8 @@ namespace WindowsCleaner
             string browser = (sender as Button)?.Tag?.ToString() ?? "Edge";
             SetBusy(true);
             try { await CleanBrowserAsync(browser); }
-            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(BrowserStatusText, "Fehler beim Bereinigen", _orangeBrush); }
-            finally { SetBusy(false); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(BrowserStatusText, Loc.Get("Status_CleanError"), _orangeBrush); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(BrowserSizeText); }
         }
 
         /// <summary>Alter Haupt-Button: bereinigt den Cache aller erkannten Browser.</summary>
@@ -964,11 +1179,11 @@ namespace WindowsCleaner
             {
                 if (_detectedBrowsers.Count == 0)
                 {
-                    _ = ShowMessage(BrowserStatusText, "Keine unterstützten Browser gefunden", GrayBrush);
+                    _ = ShowMessage(BrowserStatusText, Loc.Get("Browser_NoneFoundStatus"), GrayBrush);
                     return;
                 }
 
-                _ = ShowMessage(BrowserStatusText, "Alle Browser werden bereinigt...", _blueBrush);
+                _ = ShowMessage(BrowserStatusText, Loc.Get("Browser_AllCleaning"), _blueBrush);
                 long bytes = 0;
                 int files = 0;
                 foreach (string browser in _detectedBrowsers)
@@ -980,14 +1195,14 @@ namespace WindowsCleaner
 
                 if (files > 0)
                 {
-                    string msg = $"Browser: {FormatCount(files)} Dateien gelöscht";
+                    string msg = Loc.Format("Browser_Summary", Loc.Files(files));
                     if (bytes > 0)
                         msg += $" · {FormatSize(bytes)}";
                     _ = ShowMessage(BrowserStatusText, msg, _greenBrush);
                 }
             }
-            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(BrowserStatusText, "Fehler beim Bereinigen", _orangeBrush); }
-            finally { SetBusy(false); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(BrowserStatusText, Loc.Get("Status_CleanError"), _orangeBrush); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(BrowserSizeText); }
         }
 
         private async void CleanExplorer_Click(object sender, RoutedEventArgs e)
@@ -997,10 +1212,10 @@ namespace WindowsCleaner
             try
             {
                 string recentPath = GetRecentFolderPath();
-                await CleanDirectoryAsync(recentPath, ExplorerStatusText, "Kein Explorer Verlauf vorhanden", "Explorer-Verlauf");
+                await CleanDirectoryAsync(recentPath, ExplorerStatusText, Loc.Get("Explorer_NoHistory"), HistoryCategories.Explorer);
             }
-            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(ExplorerStatusText, "Fehler beim Bereinigen", _orangeBrush); }
-            finally { SetBusy(false); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(ExplorerStatusText, Loc.Get("Status_CleanError"), _orangeBrush); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(ExplorerSizeText); }
         }
 
         private async void FlushDns_Click(object sender, RoutedEventArgs e)
@@ -1008,22 +1223,55 @@ namespace WindowsCleaner
             if (_isBusy) return;
             SetBusy(true);
             try { await FlushDnsAsync(DnsStatusText); }
-            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(DnsStatusText, "Fehler beim Leeren", _orangeBrush); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(DnsStatusText, Loc.Get("Dns_Error"), _orangeBrush); }
             finally { SetBusy(false); }
+        }
+
+        private async void CleanUpdates_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy) return;
+            SetBusy(true);
+            try { await CleanUpdatesAsync(); }
+            catch (Exception ex) { Debug.WriteLine(ex); _ = ShowMessage(UpdatesStatusText, Loc.Get("Updates_Failed"), _orangeBrush); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(UpdatesSizeText); }
+        }
+
+        private async Task CleanUpdatesAsync()
+        {
+            // Erst prüfen (geht ohne Adminrechte); die Adminabfrage kommt nur, wenn es etwas zu entfernen gibt.
+            _ = ShowMessage(UpdatesStatusText, Loc.Get("Updates_Scanning"), _blueBrush);
+            var result = await Task.Run(() => UpdateCleanupService.IsUpdatePending() || UpdateCleanupService.HasLeftovers()
+                ? UpdateCleanupService.Clean(ElevationMessages(UpdatesStatusText, "Updates_Cleaning"))
+                : new UpdateCleanupService.Result(UpdateCleanupService.Outcome.Done, 0, 0, 0));
+            switch (result.Outcome)
+            {
+                case UpdateCleanupService.Outcome.UpdatePending:
+                    _ = ShowMessage(UpdatesStatusText, Loc.Get("Updates_Pending"), GrayBrush);
+                    break;
+                case UpdateCleanupService.Outcome.Cancelled:
+                    _ = ShowMessage(UpdatesStatusText, Loc.Get("Updates_Cancelled"), GrayBrush);
+                    break;
+                case UpdateCleanupService.Outcome.Failed:
+                    _ = ShowMessage(UpdatesStatusText, Loc.Get("Updates_Failed"), _orangeBrush);
+                    break;
+                default:
+                    ReportResult(UpdatesStatusText, new CleanResult(result.BytesFreed, result.FilesDeleted, result.FailedCount),
+                        Loc.Get("Updates_NoMore"), HistoryCategories.Updates, HistoryTriggers.Single);
+                    break;
+            }
         }
 
         private async void EmptyBin_Click(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
             SetBusy(true);
-            try { await ScanOrEmptyRecycleBinAsync(); }
+            try { await EmptyRecycleBinAsync(); }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                ResetRecycleBinButton();
-                _ = ShowMessage(BinStatusText, "Fehler beim Leeren", _orangeBrush);
+                _ = ShowMessage(BinStatusText, Loc.Get("Bin_Error"), _orangeBrush);
             }
-            finally { SetBusy(false); }
+            finally { SetBusy(false); _ = RefreshEstimateAsync(BinSizeText); }
         }
 
         private async void CleanAll_Click(object sender, RoutedEventArgs e)
@@ -1033,61 +1281,58 @@ namespace WindowsCleaner
             long bytesBefore = _totalBytesFreed;
             try
             {
-                AllStatusText.Text = "Junk-Dateien werden bereinigt...";
-                await CleanDirectoryAsync(Path.GetTempPath(), JunkStatusText, "Keine weiteren Junk-Dateien", "Junk-Dateien", "Alle bereinigen");
+                _ = ShowMessage(AllStatusText, Loc.Get("All_Junk"), _blueBrush);
+                await CleanDirectoryAsync(Path.GetTempPath(), JunkStatusText, Loc.Get("Junk_NoMore"), HistoryCategories.Junk, HistoryTriggers.CleanAll);
 
-                AllStatusText.Text = "Browser-Caches werden bereinigt...";
+                _ = ShowMessage(AllStatusText, Loc.Get("All_Browser"), _blueBrush);
                 long browserBytes = 0;
                 int browserFiles = 0;
                 foreach (string browser in _detectedBrowsers)
                 {
-                    var r = await CleanBrowserAsync(browser, "Alle bereinigen");
+                    var r = await CleanBrowserAsync(browser, HistoryTriggers.CleanAll);
                     browserBytes += r.BytesFreed;
                     browserFiles += r.FilesDeleted;
                 }
                 if (browserFiles > 0)
                 {
-                    string msg = $"Browser: {FormatCount(browserFiles)} Dateien gelöscht";
+                    string msg = Loc.Format("Browser_Summary", Loc.Files(browserFiles));
                     if (browserBytes > 0)
                         msg += $" · {FormatSize(browserBytes)}";
                     _ = ShowMessage(BrowserStatusText, msg, _greenBrush);
                 }
 
-                AllStatusText.Text = "Explorer-Verlauf wird bereinigt...";
+                _ = ShowMessage(AllStatusText, Loc.Get("All_Explorer"), _blueBrush);
                 string recentPath = GetRecentFolderPath();
-                await CleanDirectoryAsync(recentPath, ExplorerStatusText, "Kein Explorer Verlauf vorhanden", "Explorer-Verlauf", "Alle bereinigen");
+                await CleanDirectoryAsync(recentPath, ExplorerStatusText, Loc.Get("Explorer_NoHistory"), HistoryCategories.Explorer, HistoryTriggers.CleanAll);
 
-                // Papierkorb wird bewusst ausgelassen (erst scannen, dann bestätigen).
-                AllStatusText.Text = "DNS-Cache wird geleert...";
-                await FlushDnsAsync(DnsStatusText, "Alle bereinigen");
+                // Papierkorb wird bewusst ausgelassen.
+                _ = ShowMessage(AllStatusText, Loc.Get("All_Dns"), _blueBrush);
+                await FlushDnsAsync(DnsStatusText, HistoryTriggers.CleanAll);
 
                 long gained = _totalBytesFreed - bytesBefore;
-                AllStatusText.Text = gained > 0
-                    ? $"Fertig – {FormatSize(gained)} bereinigt"
-                    : "Fertig – nichts zu bereinigen gefunden";
+                _ = ShowMessage(AllStatusText, gained > 0
+                    ? Loc.Format("All_Done", FormatSize(gained))
+                    : Loc.Get("All_DoneNothing"), gained > 0 ? _greenBrush : GrayBrush, sticky: true);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                AllStatusText.Text = "Fertig – bei einem Schritt ist ein Fehler aufgetreten";
+                _ = ShowMessage(AllStatusText, Loc.Get("All_DoneError"), _orangeBrush, sticky: true);
             }
-            finally { SetBusy(false); }
+            finally { SetBusy(false); _ = RefreshEstimatesAsync(force: true, includeUpdates: false); }
         }
 
         // ------------------------------------------------------------------
-        // Statusmeldungen (blenden nach 3,5 s sanft aus)
+        // Statusmeldungen (Ablauf und Zeiten: siehe StatusLine)
         // ------------------------------------------------------------------
 
         private readonly Dictionary<TextBlock, Storyboard> _fadeStoryboards = new();
+        private readonly Dictionary<TextBlock, StatusLine> _statusLines = new();
 
         private void CancelFade(TextBlock textBlock)
         {
-            if (_fadeTokens.TryGetValue(textBlock, out var oldCts))
-            {
-                oldCts.Cancel();
-                oldCts.Dispose();
-                _fadeTokens.Remove(textBlock);
-            }
+            if (_statusLines.TryGetValue(textBlock, out var line))
+                line.Stop();
 
             // Eine laufende/gehaltene Ausblend-Animation hat Vorrang vor dem lokalen
             // Opacity-Wert – sie muss gestoppt werden, sonst bleibt der Text unsichtbar.
@@ -1099,97 +1344,35 @@ namespace WindowsCleaner
             textBlock.Opacity = 1.0;
         }
 
-        private void SetStatusText(TextBlock textBlock, string message, Brush brush)
-        {
-            textBlock.Foreground = brush;
-            textBlock.Opacity = 1.0;
-            textBlock.Text = message;
-            EnsureContentVisible();
-        }
-
-        // Ruhige Statusanzeige: Zwischenstände ("Wird bereinigt...") erscheinen erst,
-        // wenn die Aktion spürbar dauert, und bleiben dann mindestens kurz stehen.
-        // So flackert bei schnellen Aktionen nichts, und bei langen sieht man,
-        // dass gearbeitet wird. Wechsel werden weich überblendet.
-        private const int BusyShowDelayMs = 300;   // vorher nichts anzeigen
-        private const int BusyMinVisibleMs = 700;  // so lange mindestens stehen lassen
-        private readonly Dictionary<TextBlock, int> _statusVersion = new();
-        private readonly Dictionary<TextBlock, DateTime> _busyShownAt = new();
-
         private static bool IsBusyMessage(string message) => message.EndsWith("...", StringComparison.Ordinal);
 
-        private async Task ShowMessage(TextBlock textBlock, string message, Brush brush)
+        /// <summary>Statusmeldung zeigen; fertig, sobald sie zu sehen ist oder von einer neueren ersetzt wurde.</summary>
+        private Task ShowMessage(TextBlock textBlock, string message, Brush brush, bool sticky = false, bool dropCurrent = false)
         {
-            int version = _statusVersion.TryGetValue(textBlock, out int v) ? v + 1 : 1;
-            _statusVersion[textBlock] = version;
-            bool Current() => _statusVersion.TryGetValue(textBlock, out int cur) && cur == version;
-
-            CancelFade(textBlock);
-
-            if (IsBusyMessage(message))
+            if (!_statusLines.TryGetValue(textBlock, out var line))
             {
-                // Erst nach kurzer Wartezeit zeigen – ist die Aktion schneller fertig,
-                // erscheint direkt das Ergebnis ohne Zwischenstand.
-                await Task.Delay(BusyShowDelayMs);
-                if (!Current()) return;
-                await SwapStatusTextAsync(textBlock, message, brush);
-                if (!Current()) return;
-                _busyShownAt[textBlock] = DateTime.UtcNow;
-                return; // Zwischenstand bleibt stehen, bis das Ergebnis kommt
+                FrameworkElement? idle =
+                    textBlock == JunkStatusText ? JunkIdle
+                    : textBlock == BrowserStatusText ? BrowserIdle
+                    : textBlock == ExplorerStatusText ? ExplorerIdle
+                    : textBlock == DnsStatusText ? DnsIdle
+                    : textBlock == UpdatesStatusText ? UpdatesIdle
+                    : textBlock == BinStatusText ? BinIdle
+                    : null;
+                _statusLines[textBlock] = line = new StatusLine(textBlock, idle, EnsureContentVisible);
             }
-
-            // Ergebnis: Lief ein Zwischenstand, diesen erst kurz stehen lassen.
-            if (_busyShownAt.TryGetValue(textBlock, out var shownAt))
-            {
-                int remaining = BusyMinVisibleMs - (int)(DateTime.UtcNow - shownAt).TotalMilliseconds;
-                if (remaining > 0)
-                {
-                    await Task.Delay(remaining);
-                    if (!Current()) return;
-                }
-                _busyShownAt.Remove(textBlock);
-            }
-
-            await SwapStatusTextAsync(textBlock, message, brush);
-            if (!Current()) return;
-
-            var cts = new CancellationTokenSource();
-            _fadeTokens[textBlock] = cts;
-            try
-            {
-                await Task.Delay(3000, cts.Token);
-                await FadeAsync(textBlock, 0, 500);
-                if (!Current() || cts.IsCancellationRequested) return;
-
-                textBlock.Text = "";
-                textBlock.Opacity = 1.0;
-                EnsureContentVisible();
-
-                if (_fadeTokens.TryGetValue(textBlock, out var currentCts) && currentCts == cts)
-                {
-                    _fadeTokens.Remove(textBlock);
-                    cts.Dispose();
-                }
-            }
-            catch (TaskCanceledException)
-            {
-                // Neue Meldung hat diese ersetzt – CancelFade hat bereits aufgeräumt.
-            }
-        }
-
-        /// <summary>Alten Text kurz ausblenden, neuen setzen und weich einblenden.</summary>
-        private async Task SwapStatusTextAsync(TextBlock textBlock, string message, Brush brush)
-        {
-            if (!string.IsNullOrEmpty(textBlock.Text) && textBlock.Text != message)
-                await FadeAsync(textBlock, 0, 90);
-            textBlock.Opacity = 0;
-            SetStatusText(textBlock, message, brush);
-            textBlock.Opacity = 0;
-            await FadeAsync(textBlock, 1, 160);
+            return line.Show(message, brush, IsBusyMessage(message), sticky, dropCurrent);
         }
         // ------------------------------------------------------------------
         // Verlauf-Ansicht
         // ------------------------------------------------------------------
+
+        /// <summary>Inhalt mindestens so hoch wie der sichtbare Bereich, damit der Leertext mittig steht.</summary>
+        private void HistoryContent_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (sender is ScrollViewer { Content: FrameworkElement content })
+                content.MinHeight = Math.Max(0, Math.Floor(e.NewSize.Height - content.Margin.Top - content.Margin.Bottom));
+        }
 
         private void RefreshHistory()
         {
@@ -1214,8 +1397,8 @@ namespace WindowsCleaner
 
             var last = HistoryStore.LastEntry(entries);
             HistoryLastText.Text = last == null
-                ? "Noch keine"
-                : last.Timestamp.LocalDateTime.ToString("dd.MM.yyyy HH:mm", DeDe);
+                ? Loc.Get("History_NoneYet")
+                : Loc.DateAndTime(last.Timestamp.LocalDateTime);
 
             // Menge der letzten Bereinigung: "Alle bereinigen" und geplante Läufe
             // schreiben je Bereich einen Eintrag – die gehören zusammen (gleicher
@@ -1248,25 +1431,27 @@ namespace WindowsCleaner
 
             if (!exists)
             {
-                SetTextWithFade(HistoryScheduleText, "Keine geplante Bereinigung eingerichtet");
-                SetTextWithFade(HistoryScheduleNextText, "Im Tab „Planung“ kannst du eine einrichten.");
+                SetTextWithFade(HistoryScheduleText, Loc.Get("History_NoSchedule"));
+                SetTextWithFade(HistoryScheduleNextText, Loc.Get("History_ScheduleHint"));
             }
             else if (!enabled)
             {
-                SetTextWithFade(HistoryScheduleText, "Planung ist in der Windows-Aufgabenplanung deaktiviert");
+                SetTextWithFade(HistoryScheduleText, Loc.Get("History_ScheduleDisabled"));
                 SetTextWithFade(HistoryScheduleNextText, "");
             }
             else
             {
                 string describe = settings.Describe();
-                SetTextWithFade(HistoryScheduleText, char.ToUpper(describe[0], DeDe) + describe.Substring(1));
+                SetTextWithFade(HistoryScheduleText, char.ToUpper(describe[0], UiFormat) + describe.Substring(1));
                 SetTextWithFade(HistoryScheduleNextText, next.HasValue
-                    ? $"Nächste Bereinigung: {next.Value.ToString("dddd, dd.MM.yyyy HH:mm", DeDe)} Uhr"
+                    ? Loc.Format("History_NextClean",
+                        $"{next.Value.ToString("dddd", UiFormat)}, {Loc.Date(next.Value)} {Loc.Time(next.Value)}")
                     : "");
             }
             HistoryScheduleNextText.Visibility = string.IsNullOrEmpty(HistoryScheduleNextText.Text)
                 ? Visibility.Collapsed : Visibility.Visible;
             ShowWithFade(HistoryScheduleRemoveButton, exists);
+            ShowWithFade(HistoryScheduleActiveBadge, exists && enabled);
         }
 
         /// <summary>Stift im Verlauf: direkt zum Planung-Tab.</summary>
@@ -1278,11 +1463,11 @@ namespace WindowsCleaner
             HistoryScheduleRemoveButton.IsEnabled = false;
             try
             {
-                string result = await Task.Run(() => ScheduleManager.RemoveTask());
-                if (result.StartsWith("Fehler", StringComparison.Ordinal))
+                var result = await Task.Run(() => ScheduleManager.RemoveTask());
+                if (result.IsError)
                 {
-                    SetTextWithFade(HistoryScheduleText, "Planung konnte nicht entfernt werden");
-                    SetTextWithFade(HistoryScheduleNextText, result);
+                    SetTextWithFade(HistoryScheduleText, Loc.Get("History_RemoveFailed"));
+                    SetTextWithFade(HistoryScheduleNextText, result.Message);
                     HistoryScheduleNextText.Visibility = Visibility.Visible;
                     return;
                 }
@@ -1312,7 +1497,7 @@ namespace WindowsCleaner
             var list = new StackPanel();
             var listCard = new Border
             {
-                Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+                Background = ThemeBrush("CardBackgroundFillColorDefaultBrush"),
                 CornerRadius = new CornerRadius(8),
                 Child = list
             };
@@ -1326,15 +1511,15 @@ namespace WindowsCleaner
                     {
                         Height = 1,
                         Margin = new Thickness(56, 0, 0, 0),
-                        Background = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"]
+                        Background = ThemeBrush("DividerStrokeColorDefaultBrush")
                     });
                 }
 
                 var (glyph, color, statusLabel) = entry.Status switch
                 {
-                    "Erfolg" => ("", (Brush)_greenBrush, "Erfolgreich abgeschlossen"),
-                    "Abgebrochen" => ("", GrayBrush, "Abgebrochen"),
-                    _ => ("", (Brush)_orangeBrush, "Mit Fehlern beendet")
+                    RepairModes.StatusSuccess => ("", (Brush)_greenBrush, Loc.Get("Repair_StatusSuccess")),
+                    RepairModes.StatusCancelled => ("", GrayBrush, Loc.Get("Repair_StatusCancelled")),
+                    _ => ("", (Brush)_orangeBrush, Loc.Get("Repair_StatusErrors"))
                 };
 
                 var row = new Grid { Padding = new Thickness(14, 10, 14, 10), ColumnSpacing = 12 };
@@ -1345,7 +1530,7 @@ namespace WindowsCleaner
                 // Status-Symbol: runder, leicht eingefärbter Hintergrund
                 var tint = color is SolidColorBrush sc
                     ? new SolidColorBrush(Color.FromArgb(38, sc.Color.R, sc.Color.G, sc.Color.B))
-                    : (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"];
+                    : ThemeBrush("SubtleFillColorSecondaryBrush");
                 var badge = new Border
                 {
                     Width = 30,
@@ -1368,7 +1553,7 @@ namespace WindowsCleaner
                 var middle = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
                 middle.Children.Add(new TextBlock
                 {
-                    Text = entry.Tool,
+                    Text = Loc.RepairTools(entry.Tool),
                     FontSize = 13,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = PrimaryBrush,
@@ -1390,14 +1575,14 @@ namespace WindowsCleaner
                 var when = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
                 when.Children.Add(new TextBlock
                 {
-                    Text = entry.Timestamp.LocalDateTime.ToString("dd.MM.yyyy", DeDe),
+                    Text = Loc.Date(entry.Timestamp.LocalDateTime),
                     FontSize = 12,
                     Foreground = PrimaryBrush,
                     HorizontalAlignment = HorizontalAlignment.Right
                 });
                 when.Children.Add(new TextBlock
                 {
-                    Text = entry.Timestamp.LocalDateTime.ToString("HH:mm", DeDe) + " Uhr",
+                    Text = Loc.Time(entry.Timestamp.LocalDateTime),
                     FontSize = 11,
                     Foreground = GrayBrush,
                     HorizontalAlignment = HorizontalAlignment.Right
@@ -1455,9 +1640,10 @@ namespace WindowsCleaner
                     Height = barHeight,
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
-                ToolTipService.SetToolTip(bar, $"{day.ToString("dd.MM.", DeDe)} · {FormatSize(bytes)}");
+                string dayText = Loc.IsGerman ? day.ToString("dd.MM.", UiFormat) : day.ToString("MMM d", UiFormat);
+                ToolTipService.SetToolTip(bar, $"{dayText} · {FormatSize(bytes)}");
 
-                var weekday = day.ToString("ddd", DeDe);
+                var weekday = day.ToString("ddd", UiFormat);
                 if (weekday.Length > 2)
                     weekday = weekday.Substring(0, 2);
 
@@ -1493,7 +1679,7 @@ namespace WindowsCleaner
             {
                 var card = new Grid
                 {
-                    Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+                    Background = ThemeBrush("CardBackgroundFillColorDefaultBrush"),
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(14, 8, 14, 8),
                     ColumnSpacing = 12
@@ -1504,17 +1690,17 @@ namespace WindowsCleaner
                 var left = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
                 left.Children.Add(new TextBlock
                 {
-                    Text = entry.Category,
+                    Text = Loc.Category(entry.Category),
                     FontSize = 13,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = PrimaryBrush,
                     TextWrapping = TextWrapping.Wrap
                 });
-                string when = entry.Timestamp.LocalDateTime.ToString("dd.MM.yyyy HH:mm", DeDe);
-                if (entry.Trigger == "Alle bereinigen")
-                    when += " · Alle bereinigen";
-                else if (entry.Trigger == "Geplant")
-                    when += " · Automatisch durch Planung"; // bereits ausgeführt, nicht "anstehend"
+                string when = Loc.DateAndTime(entry.Timestamp.LocalDateTime);
+                if (entry.Trigger == HistoryTriggers.CleanAll)
+                    when += " · " + Loc.Get("Clean_All");
+                else if (entry.Trigger == HistoryTriggers.Scheduled)
+                    when += " · " + Loc.Get("History_TriggerScheduled"); // bereits ausgeführt, nicht "anstehend"
                 left.Children.Add(new TextBlock
                 {
                     Text = when,
@@ -1534,8 +1720,8 @@ namespace WindowsCleaner
                 right.Children.Add(new TextBlock
                 {
                     Text = entry.BytesFreed > 0 ? FormatSize(entry.BytesFreed)
-                         : entry.Category == AutoCleanRunner.NothingToCleanCategory ? "nichts zu löschen"
-                         : "ausgeführt",
+                         : entry.Category == AutoCleanRunner.NothingToCleanCategory ? Loc.Get("History_NothingToDelete")
+                         : Loc.Get("History_Done"),
                     FontSize = 13,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = PrimaryBrush,
@@ -1546,7 +1732,7 @@ namespace WindowsCleaner
                 {
                     right.Children.Add(new TextBlock
                     {
-                        Text = $"{FormatCount(entry.FilesDeleted)} {(entry.FilesDeleted == 1 ? "Datei" : "Dateien")}",
+                        Text = Loc.Files(entry.FilesDeleted),
                         FontSize = 11,
                         Foreground = GrayBrush,
                         HorizontalAlignment = HorizontalAlignment.Right,
@@ -1622,16 +1808,17 @@ namespace WindowsCleaner
 
         private DispatcherTimer? _uptimeTimer;
 
-        private static readonly (string Label, string Glyph)[] SystemInfoCards =
+        // Id = Schlüssel der Beschriftung ("SysInfo_" + Id) und der Werte unten.
+        private static readonly (string Id, string Glyph)[] SystemInfoCards =
         {
-            ("Gerätename", "\uE7F8"),       // Gerät
-            ("Prozessor", "\uE950"),        // Chip
-            ("Grafik", "\uE7F4"),           // Monitor
-            ("Arbeitsspeicher", "\uEEA0"),  // Speicherriegel
-            ("Speicher", "\uEDA2"),         // Festplatte
-            ("Windows", "\uE770"),          // System
-            ("Modell", "\uE977"),           // PC
-            ("Betriebszeit", "\uE916")      // Stoppuhr
+            ("DeviceName", "\uE7F8"),   // Gerät
+            ("Processor", "\uE950"),    // Chip
+            ("Graphics", "\uE7F4"),     // Monitor
+            ("Memory", "\uEEA0"),       // Speicherriegel
+            ("Storage", "\uEDA2"),      // Festplatte
+            ("Windows", "\uE770"),      // System
+            ("Model", "\uE977"),        // PC
+            ("Uptime", "\uE916")        // Stoppuhr
         };
 
         private void LoadSystemInfo()
@@ -1655,12 +1842,12 @@ namespace WindowsCleaner
             // Platzhalter sofort anzeigen, damit der Tab nie leer ist.
             for (int i = 0; i < SystemInfoCards.Length; i++)
             {
-                var (label, glyph) = SystemInfoCards[i];
-                var card = CreateInfoCard(label, "Wird geladen...", glyph, out var valueTb);
+                var (id, glyph) = SystemInfoCards[i];
+                var card = CreateInfoCard(Loc.Get("SysInfo_" + id), Loc.Get("SysInfo_Loading"), glyph, out var valueTb);
                 Grid.SetRow(card, i / 2);
                 Grid.SetColumn(card, i % 2);
                 SystemInfoGrid.Children.Add(card);
-                _systemInfoValueBlocks[label] = valueTb;
+                _systemInfoValueBlocks[id] = valueTb;
             }
 
             _ = LoadSystemInfoAsync();
@@ -1695,7 +1882,7 @@ namespace WindowsCleaner
 
             string Get(string key) => values.TryGetValue(key, out var v) ? v : "";
 
-            string platform = "Unbekannt";
+            string platform = Loc.Get("Unknown");
             string model = Get("MODEL");
             if (!string.IsNullOrWhiteSpace(model) &&
                 model is not ("System Product Name" or "Default string" or "To be filled by O.E.M."))
@@ -1707,14 +1894,14 @@ namespace WindowsCleaner
 
             var items = new Dictionary<string, string>
             {
-                ["Gerätename"] = Environment.MachineName,
-                ["Prozessor"] = ValueOrUnknown(Get("CPU")),
-                ["Grafik"] = ValueOrUnknown(Get("GPU")),
-                ["Arbeitsspeicher"] = long.TryParse(Get("RAM"), out long ram) && ram > 0 ? FormatSize(ram) : "Unbekannt",
-                ["Speicher"] = FormatDriveSpace(long.TryParse(Get("DISK"), out long disk) ? disk : 0),
+                ["DeviceName"] = Environment.MachineName,
+                ["Processor"] = ValueOrUnknown(Get("CPU")),
+                ["Graphics"] = ValueOrUnknown(Get("GPU")),
+                ["Memory"] = long.TryParse(Get("RAM"), out long ram) && ram > 0 ? FormatSize(ram) : Loc.Get("Unknown"),
+                ["Storage"] = FormatDriveSpace(long.TryParse(Get("DISK"), out long disk) ? disk : 0),
                 ["Windows"] = GetWindowsVersion(),
-                ["Modell"] = platform,
-                ["Betriebszeit"] = FormatUptime(GetUptime())
+                ["Model"] = platform,
+                ["Uptime"] = FormatUptime(GetUptime())
             };
 
             // Wir sind nach dem await wieder im UI-Thread.
@@ -1728,7 +1915,7 @@ namespace WindowsCleaner
         }
 
         private static string ValueOrUnknown(string value) =>
-            string.IsNullOrWhiteSpace(value) ? "Unbekannt" : value.Trim();
+            string.IsNullOrWhiteSpace(value) ? Loc.Get("Unknown") : value.Trim();
 
         private static async Task<string> RunPsAsync(string script)
         {
@@ -1772,7 +1959,7 @@ namespace WindowsCleaner
             try
             {
                 using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-                if (key == null) return "Unbekannt";
+                if (key == null) return Loc.Get("Unknown");
 
                 string productName = key.GetValue("ProductName") as string ?? "";
                 string editionId = key.GetValue("EditionID") as string ?? "";
@@ -1797,9 +1984,9 @@ namespace WindowsCleaner
                         text += $" {displayVersion}";
                     return $"{text} (Build {build})";
                 }
-                return string.IsNullOrWhiteSpace(productName) ? "Unbekannt" : productName;
+                return string.IsNullOrWhiteSpace(productName) ? Loc.Get("Unknown") : productName;
             }
-            catch { return "Unbekannt"; }
+            catch { return Loc.Get("Unknown"); }
         }
 
         private static TimeSpan GetUptime() => TimeSpan.FromMilliseconds(Environment.TickCount64);
@@ -1812,7 +1999,7 @@ namespace WindowsCleaner
             {
                 // Nur aktualisieren, wenn der Tab sichtbar ist.
                 if (SystemInfoPage.Visibility == Visibility.Visible &&
-                    _systemInfoValueBlocks.TryGetValue("Betriebszeit", out var valueTb))
+                    _systemInfoValueBlocks.TryGetValue("Uptime", out var valueTb))
                     valueTb.Text = FormatUptime(GetUptime());
             };
             _uptimeTimer.Start();
@@ -1822,7 +2009,7 @@ namespace WindowsCleaner
         {
             var border = new Border
             {
-                Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+                Background = ThemeBrush("CardBackgroundFillColorDefaultBrush"),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(14, 10, 14, 10)
             };
@@ -1849,9 +2036,9 @@ namespace WindowsCleaner
 
         private static string FormatDriveSpace(long bytes)
         {
-            if (bytes <= 0) return "Unbekannt";
+            if (bytes <= 0) return Loc.Get("Unknown");
             if (bytes >= 1000L * 1024 * 1024 * 1024)
-                return $"{(bytes / (1024.0 * 1024 * 1024 * 1024)).ToString("N2", DeDe)} TB";
+                return $"{(bytes / (1024.0 * 1024 * 1024 * 1024)).ToString("N2", UiFormat)} TB";
             return FormatSize(bytes);
         }
 
@@ -1862,8 +2049,8 @@ namespace WindowsCleaner
             return days switch
             {
                 0 => time,
-                1 => $"1 Tag, {time}",
-                _ => $"{days} Tage, {time}"
+                1 => Loc.Format("Uptime_OneDay", time),
+                _ => Loc.Format("Uptime_Days", days, time)
             };
         }
 
@@ -1898,6 +2085,7 @@ namespace WindowsCleaner
             SfcCheckBox.IsEnabled = !running;
             ChkdskCheckBox.IsEnabled = !running;
 
+            ShowRepairActivity(running);
             RepairProgressRow.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
             if (progressValue.HasValue)
                 SetRepairProgress(progressValue.Value);
@@ -1921,7 +2109,7 @@ namespace WindowsCleaner
         {
             value = Math.Clamp(value, 0, 100);
             RepairProgressBar.Value = value;
-            RepairProgressPercentText.Text = $"{Math.Floor(value):0} %";
+            RepairProgressPercentText.Text = Loc.Format("Percent", Math.Floor(value).ToString("0", UiFormat));
         }
 
         private void RepairScan_Click(object sender, RoutedEventArgs e) => _ = RunRepairAsync(fix: false);
@@ -1945,14 +2133,15 @@ namespace WindowsCleaner
             if (tools.Count == 0)
             {
                 RepairProgressText.Visibility = Visibility.Visible;
-                _ = ShowMessage(RepairProgressText, "Bitte mindestens ein Werkzeug auswählen.", _orangeBrush);
+                _ = ShowMessage(RepairProgressText, Loc.Get("Repair_SelectTool"), _orangeBrush);
                 return;
             }
 
-            string mode = fix ? "Reparatur" : "Scan";
+            // Gespeichert wird der feste Wert (RepairModes), angezeigt der übersetzte.
+            string mode = fix ? RepairModes.Fix : RepairModes.Scan;
             _repairCts = new CancellationTokenSource();
             var token = _repairCts.Token;
-            SetRepairRunning(true, $"{mode} wird vorbereitet...", 0);
+            SetRepairRunning(true, Loc.Get(fix ? "Repair_PreparingFix" : "Repair_PreparingScan"), 0);
             SaveRepairSelections();
 
             var sections = new List<string>();
@@ -1977,8 +2166,8 @@ namespace WindowsCleaner
                     index++;
 
                     string label = tool == "CHKDSK" && fix
-                        ? $"CHKDSK wird geplant ({index}/{tools.Count})..."
-                        : $"{tool} {mode} läuft ({index}/{tools.Count}) – das kann einige Minuten dauern...";
+                        ? Loc.Format("Repair_ChkdskScheduling", index, tools.Count)
+                        : Loc.Format(fix ? "Repair_RunningFix" : "Repair_RunningScan", tool, index, tools.Count);
                     SetRepairRunning(true, label, baseProgress);
 
                     bool realProgress = false;
@@ -2028,7 +2217,7 @@ namespace WindowsCleaner
                     }
 
                     if (result.Success) succeeded++;
-                    string status = result.Success ? "Erfolgreich abgeschlossen." : $"Fehler (Exit-Code {result.ExitCode}).";
+                    string status = result.Success ? Loc.Get("Repair_ToolSuccess") : Loc.Format("Repair_ToolError", result.ExitCode);
                     string body = TruncateOutput(result.Output);
                     sections.Add(string.IsNullOrWhiteSpace(body) ? $"{tool}: {status}" : $"{tool}: {status}\n\n{body}");
                 }
@@ -2040,13 +2229,13 @@ namespace WindowsCleaner
                 _repairCts = null;
             }
 
-            string title = fix ? "Reparatur-Ergebnisse" : "Scan-Ergebnisse";
+            string title = Loc.Get(fix ? "Repair_ResultsFix" : "Repair_ResultsScan");
             string text = string.Join("\n\n---\n\n", sections);
 
-            string overall = cancelled ? "Abgebrochen"
-                : succeeded == tools.Count ? "Erfolg"
-                : succeeded == 0 ? "Fehler"
-                : "Teilweise";
+            string overall = cancelled ? RepairModes.StatusCancelled
+                : succeeded == tools.Count ? RepairModes.StatusSuccess
+                : succeeded == 0 ? RepairModes.StatusError
+                : RepairModes.StatusPartial;
             RepairHistoryStore.Add(new RepairHistoryEntry(DateTimeOffset.Now, $"{mode}: {string.Join(", ", tools)}", overall, text));
 
             await ShowDialogAsync(new ContentDialog
@@ -2063,7 +2252,7 @@ namespace WindowsCleaner
                     Padding = new Thickness(0),
                     Content = BuildRepairResultView(results)
                 },
-                CloseButtonText = "OK",
+                CloseButtonText = Loc.Get("Dialog_OK"),
                 DefaultButton = ContentDialogButton.Close
             });
         }
@@ -2109,7 +2298,7 @@ namespace WindowsCleaner
                 var card = new StackPanel { Spacing = 8 };
                 var border = new Border
                 {
-                    Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
+                    Background = ThemeBrush("CardBackgroundFillColorDefaultBrush"),
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(14, 12, 14, 12),
                     Child = card
@@ -2130,9 +2319,9 @@ namespace WindowsCleaner
 
                 string glyph, label;
                 Brush brush;
-                if (result.Cancelled) { glyph = ""; label = "Abgebrochen"; brush = GrayBrush; }
-                else if (result.Success) { glyph = ""; label = "Erfolgreich abgeschlossen"; brush = _greenBrush; }
-                else { glyph = ""; label = $"Fehler (Exit-Code {result.ExitCode})"; brush = _orangeBrush; }
+                if (result.Cancelled) { glyph = ""; label = Loc.Get("Repair_StatusCancelled"); brush = GrayBrush; }
+                else if (result.Success) { glyph = ""; label = Loc.Get("Repair_StatusSuccess"); brush = _greenBrush; }
+                else { glyph = ""; label = Loc.Format("Repair_StatusExitCode", result.ExitCode); brush = _orangeBrush; }
 
                 var status = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
                 status.Children.Add(new FontIcon { Glyph = glyph, FontSize = 14, Foreground = brush });
@@ -2153,7 +2342,7 @@ namespace WindowsCleaner
                 {
                     card.Children.Add(new Border
                     {
-                        Background = (Brush)Application.Current.Resources["SubtleFillColorSecondaryBrush"],
+                        Background = ThemeBrush("SubtleFillColorSecondaryBrush"),
                         CornerRadius = new CornerRadius(6),
                         Padding = new Thickness(10, 8, 10, 8),
                         Child = new TextBlock
@@ -2178,12 +2367,12 @@ namespace WindowsCleaner
                     card.Children.Add(new Border
                     {
                         Height = 1,
-                        Background = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"],
+                        Background = ThemeBrush("DividerStrokeColorDefaultBrush"),
                         Margin = new Thickness(0, 6, 0, 2)
                     });
                     card.Children.Add(new TextBlock
                     {
-                        Text = "DETAILS",
+                        Text = Loc.Get("Repair_Details"),
                         FontSize = 11,
                         FontWeight = FontWeights.SemiBold,
                         CharacterSpacing = 60,
@@ -2266,7 +2455,7 @@ namespace WindowsCleaner
                         if (dur.Success && double.TryParse(dur.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount))
                         {
                             bool ms = dur.Groups[3].Value.StartsWith("milli", StringComparison.OrdinalIgnoreCase);
-                            AddRow($"{amount.ToString("0.##", DeDe)} {(ms ? "ms" : "s")}", $"Dauer: {dur.Groups[1].Value}");
+                            AddRow($"{amount.ToString("0.##", UiFormat)} {(ms ? "ms" : "s")}", Loc.Format("Repair_Duration", dur.Groups[1].Value));
                             continue;
                         }
 
@@ -2282,7 +2471,7 @@ namespace WindowsCleaner
                         var num = NumberLineRegex.Match(line);
                         if (num.Success && long.TryParse(StripNumber(num.Groups[1].Value), out long n))
                         {
-                            AddRow(n.ToString("N0", DeDe), num.Groups[2].Value);
+                            AddRow(n.ToString("N0", UiFormat), num.Groups[2].Value);
                             continue;
                         }
 
@@ -2303,7 +2492,7 @@ namespace WindowsCleaner
         {
             var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             if (lines.Length <= maxLines) return output.Trim();
-            return string.Join("\n", lines.TakeLast(maxLines)) + $"\n... ({lines.Length - maxLines} frühere Zeilen ausgeblendet)";
+            return string.Join("\n", lines.TakeLast(maxLines)) + "\n" + Loc.Format("Repair_LinesHidden", lines.Length - maxLines);
         }
 
         /// <summary>
@@ -2318,6 +2507,7 @@ namespace WindowsCleaner
                 if (this.Content?.XamlRoot == null)
                     return ContentDialogResult.None;
                 dialog.XamlRoot = this.Content.XamlRoot;
+                dialog.RequestedTheme = IsDarkTheme ? ElementTheme.Dark : ElementTheme.Light;
                 return await dialog.ShowAsync();
             }
             catch (Exception ex)
@@ -2345,13 +2535,14 @@ namespace WindowsCleaner
             ScheduleBrowserCheckBox.IsChecked = settings.CleanBrowser;
             ScheduleExplorerCheckBox.IsChecked = settings.CleanExplorer;
             ScheduleDnsCheckBox.IsChecked = settings.CleanDns;
+            ScheduleUpdatesCheckBox.IsChecked = settings.CleanUpdates;
             ScheduleRecycleBinCheckBox.IsChecked = settings.CleanRecycleBin;
 
             // Tage 1–31 einmalig eintragen.
             if (ScheduleMonthDayComboBox.Items.Count == 0)
             {
                 for (int d = 1; d <= 31; d++)
-                    ScheduleMonthDayComboBox.Items.Add(new ComboBoxItem { Content = $"{d}.", Tag = d });
+                    ScheduleMonthDayComboBox.Items.Add(new ComboBoxItem { Content = Loc.DayOfMonth(d), Tag = d });
             }
 
             SelectComboByTag(ScheduleIntervalComboBox, settings.Interval);
@@ -2427,11 +2618,11 @@ namespace WindowsCleaner
             SetTextWithFade(ScheduleSummaryText, active
                 ? settings.DescribeShort()
                 : exists
-                    ? "In der Aufgabenplanung deaktiviert"
-                    : "Keine Planung eingerichtet");
+                    ? Loc.Get("Schedule_Disabled")
+                    : Loc.Get("Schedule_None"));
             string tooltip = settings.Interval == "Monthly" && settings.MonthlyDay > 28
-                ? "Der letzte verpasste Termin wird nachgeholt.\nIn Monaten ohne diesen Tag wird am letzten Tag des Monats bereinigt."
-                : "Der letzte verpasste Termin wird nachgeholt.";
+                ? Loc.Get("Schedule_CatchUpMonthly")
+                : Loc.Get("Schedule_CatchUp");
             ToolTipService.SetToolTip(ScheduleInfoIcon, tooltip);
             ShowWithFade(ScheduleInfoIcon, active);
 
@@ -2473,7 +2664,7 @@ namespace WindowsCleaner
             if (id != _savedFlashId) return;
             ScheduleApplyIcon.Glyph = "";
             ScheduleApplyIcon.Foreground = _greenBrush;
-            ScheduleApplyText.Text = "Gespeichert";
+            ScheduleApplyText.Text = Loc.Get("Schedule_Saved");
             await FadeAsync(ScheduleApplyContent, 1, 180);
 
             await Task.Delay(1600);
@@ -2483,7 +2674,7 @@ namespace WindowsCleaner
             if (id != _savedFlashId) return;
             ScheduleApplyIcon.Glyph = "";
             ScheduleApplyIcon.ClearValue(FontIcon.ForegroundProperty);
-            ScheduleApplyText.Text = "Planung speichern";
+            ScheduleApplyText.Text = Loc.Get("Schedule_Save");
             await FadeAsync(ScheduleApplyContent, 1, 180);
             ScheduleApplyButton.ClearValue(FrameworkElement.MinWidthProperty);
         }
@@ -2560,37 +2751,38 @@ namespace WindowsCleaner
                 settings.CleanBrowser = ScheduleBrowserCheckBox.IsChecked ?? false;
                 settings.CleanExplorer = ScheduleExplorerCheckBox.IsChecked ?? false;
                 settings.CleanDns = ScheduleDnsCheckBox.IsChecked ?? false;
+                settings.CleanUpdates = ScheduleUpdatesCheckBox.IsChecked ?? false;
                 settings.CleanRecycleBin = ScheduleRecycleBinCheckBox.IsChecked ?? false;
                 settings.Interval = (ScheduleIntervalComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Weekly";
-                int hour = (ScheduleHourComboBox.SelectedItem as ComboBoxItem)?.Tag is int hh ? hh : 3;
-                int minute = (ScheduleMinuteComboBox.SelectedItem as ComboBoxItem)?.Tag is int mm ? mm : 0;
+                int hour = (ScheduleHourComboBox.SelectedItem as ComboBoxItem)?.Tag is int hh ? hh : 12;
+                int minute = (ScheduleMinuteComboBox.SelectedItem as ComboBoxItem)?.Tag is int mm ? mm : 12;
                 settings.TimeOfDay = new TimeSpan(hour, minute, 0);
                 if (Enum.TryParse((ScheduleWeekdayComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString(), out DayOfWeek day))
                     settings.WeeklyDay = day;
                 if ((ScheduleMonthDayComboBox.SelectedItem as ComboBoxItem)?.Tag is int monthDay)
                     settings.MonthlyDay = monthDay;
 
-                // Nur DNS braucht Adminrechte – der Papierkorb gehört dem Benutzer.
-                settings.RunWithHighestPrivileges = settings.CleanDns;
+                // Nur DNS und Windows-Update-Cache brauchen Adminrechte – der Papierkorb gehört dem Benutzer.
+                settings.RunWithHighestPrivileges = settings.CleanDns || settings.CleanUpdates;
 
                 ScheduleStore.Save(settings);
 
                 HideScheduleStatus();
 
-                string result = await Task.Run(() => ScheduleManager.CreateOrUpdateTask(settings));
+                var result = await Task.Run(() => ScheduleManager.CreateOrUpdateTask(settings));
                 await RefreshScheduleStatusAsync(settings, keepStatusText: true);
 
-                if (result.StartsWith("Geplante Bereinigung eingerichtet", StringComparison.Ordinal))
+                if (result.IsSuccess)
                     _ = FlashScheduleSavedAsync();   // Bestätigung direkt im Button
-                else if (result.StartsWith("Fehler", StringComparison.Ordinal))
-                    SetScheduleStatus(result, _orangeBrush);
+                else if (result.IsError)
+                    SetScheduleStatus(result.Message, _orangeBrush);
                 else
-                    SetScheduleStatus(result, GrayBrush); // z. B. "keine Bereiche gewählt"
+                    SetScheduleStatus(result.Message, GrayBrush); // z. B. "keine Bereiche gewählt"
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                SetScheduleStatus($"Fehler beim Speichern der Planung: {ex.Message}", _orangeBrush);
+                SetScheduleStatus(ScheduleManager.Failed("Schedule_SaveError", ex).Message, _orangeBrush);
             }
             finally
             {
@@ -2607,17 +2799,17 @@ namespace WindowsCleaner
             {
                 HideScheduleStatus();
 
-                string result = await Task.Run(() => ScheduleManager.RemoveTask());
+                var result = await Task.Run(() => ScheduleManager.RemoveTask());
                 await RefreshScheduleStatusAsync(ScheduleStore.Load(), keepStatusText: true);
                 // Erfolg sieht man oben ("Keine Planung eingerichtet") und am
                 // verschwundenen Button – nur Fehler werden als Text gezeigt.
-                if (result.StartsWith("Fehler", StringComparison.Ordinal))
-                    SetScheduleStatus(result, _orangeBrush);
+                if (result.IsError)
+                    SetScheduleStatus(result.Message, _orangeBrush);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex);
-                SetScheduleStatus($"Fehler beim Entfernen der Planung: {ex.Message}", _orangeBrush);
+                SetScheduleStatus(ScheduleManager.Failed("Schedule_RemoveError", ex).Message, _orangeBrush);
             }
             finally
             {
@@ -2678,10 +2870,10 @@ namespace WindowsCleaner
         {
             var dialog = new ContentDialog
             {
-                Title = "Bereinigungsverlauf löschen?",
-                Content = "Alle bisherigen Einträge der Bereinigungen werden unwiderruflich gelöscht. Deine Dateien und eine eingerichtete Planung bleiben davon unberührt.",
-                PrimaryButtonText = "Löschen",
-                CloseButtonText = "Abbrechen",
+                Title = Loc.Get("Dialog_ClearCleanTitle"),
+                Content = Loc.Get("Dialog_ClearCleanText"),
+                PrimaryButtonText = Loc.Get("Dialog_Delete"),
+                CloseButtonText = Loc.Get("Dialog_Cancel"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary)
@@ -2695,10 +2887,10 @@ namespace WindowsCleaner
         {
             var dialog = new ContentDialog
             {
-                Title = "Reparaturverlauf löschen?",
-                Content = "Alle bisherigen Ergebnisse von DISM, SFC und CHKDSK werden unwiderruflich gelöscht. An Windows selbst ändert sich dadurch nichts.",
-                PrimaryButtonText = "Löschen",
-                CloseButtonText = "Abbrechen",
+                Title = Loc.Get("Dialog_ClearRepairTitle"),
+                Content = Loc.Get("Dialog_ClearRepairText"),
+                PrimaryButtonText = Loc.Get("Dialog_Delete"),
+                CloseButtonText = Loc.Get("Dialog_Cancel"),
                 DefaultButton = ContentDialogButton.Close
             };
             if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary)
@@ -2706,6 +2898,52 @@ namespace WindowsCleaner
 
             RepairHistoryStore.Clear();
             RefreshRepairHistoryUI();
+        }
+
+        // ------------------------------------------------------------------
+        // Sprache (gespeichert in HKCU\Software\WindowsCleaner\Language)
+        // ------------------------------------------------------------------
+        private void InitLanguageSelection()
+        {
+            string current = Loc.IsGerman ? "de" : "en";
+            LanguageCombo.SelectedIndex = current == "de" ? 0 : 1;
+            LanguageCombo.SelectionChanged += LanguageCombo_SelectionChanged;
+        }
+
+        private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (LanguageCombo.SelectedItem is not ComboBoxItem { Tag: string language })
+                return;
+            try
+            {
+                Loc.SavedLanguage = language;
+            }
+            catch (Exception ex)
+            {
+                App.LogError("Sprache speichern", ex);
+            }
+            bool changed = language != (Loc.IsGerman ? "de" : "en");
+            ShowWithFade(LanguageRestartButton, changed);
+        }
+
+        private void LanguageRestart_Click(object sender, RoutedEventArgs e)
+        {
+            if (IsWorking)
+            {
+                _ = ShowCloseBlockedAsync(closeWhenDone: false);
+                return;
+            }
+            try
+            {
+                string? exe = Environment.ProcessPath;
+                if (exe != null)
+                    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+                Application.Current.Exit();
+            }
+            catch (Exception ex)
+            {
+                App.LogError("Neustart nach Sprachwechsel", ex);
+            }
         }
 
         private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
@@ -2753,8 +2991,8 @@ namespace WindowsCleaner
                         // Primärfarbe: weiß im Dark Mode, schwarz im Light Mode.
                         UpdateStatusText.Foreground = PrimaryBrush;
                         SetTextWithFade(UpdateStatusText, update.IsUpdateAvailable
-                            ? "Update gefunden, aber keine Installationsdatei im Release."
-                            : $"Du bist auf dem neuesten Stand (Version {DisplayVersion(GitHubUpdater.GetCurrentVersion())}).");
+                            ? Loc.Get("Update_NoInstaller")
+                            : Loc.Format("Update_UpToDate", DisplayVersion(GitHubUpdater.GetCurrentVersion())));
                     }
                     if (manual) StopUpdateSpin();
                     return;
@@ -2763,15 +3001,18 @@ namespace WindowsCleaner
                 if (manual)
                 {
                     UpdateStatusText.Foreground = _blueBrush;
-                    SetTextWithFade(UpdateStatusText, $"Version {update.LatestVersion} gefunden.");
+                    SetTextWithFade(UpdateStatusText, Loc.Format("Update_Found", update.LatestVersion));
                 }
                 if (manual) StopUpdateSpin();
+
+                // Das Update beendet das Programm: erst anbieten, wenn keine Bereinigung oder Reparatur mehr läuft.
+                while (IsWorking) await Task.Delay(500);
 
                 var contentPanel = new StackPanel { Spacing = 8 };
 
                 contentPanel.Children.Add(new TextBlock
                 {
-                    Text = "Eine neue Version von Windows Cleaner steht bereit. Möchtest du sie jetzt herunterladen und installieren?",
+                    Text = Loc.Get("Update_Text"),
                     TextWrapping = TextWrapping.Wrap
                 });
 
@@ -2779,82 +3020,80 @@ namespace WindowsCleaner
                 {
                     contentPanel.Children.Add(new HyperlinkButton
                     {
-                        Content = "Änderungen auf GitHub ansehen",
+                        Content = Loc.Get("Update_ViewChanges"),
                         NavigateUri = releaseUri,
                         Padding = new Thickness(0, 2, 0, 2)
                     });
                 }
 
-                var buttonGrid = new Grid
-                {
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    VerticalAlignment = VerticalAlignment.Stretch
-                };
-                buttonGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                buttonGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                string updateNowText = Loc.Get("Update_Now");
+                string laterText = Loc.Get("Update_Later");
 
-                var progressFill = new Border
+                // Der Knopf wird beim Herunterladen selbst zum Fortschrittsbalken: Die Akzentfläche füllt ihn
+                // ganz aus und wird von links nach rechts aufgedeckt. Die Schrift gibt es zweimal, damit sie
+                // auf der gefüllten und auf der leeren Fläche lesbar ist.
+                TextBlock ButtonLabel() => new()
                 {
-                    Background = AccentBrush,
-                    HorizontalAlignment = HorizontalAlignment.Left,
-                    CornerRadius = new CornerRadius(4)
-                };
-                Grid.SetColumnSpan(progressFill, 2);
-                progressFill.Width = 0;
-
-                var buttonLabel = new TextBlock
-                {
-                    Text = "Jetzt aktualisieren",
+                    Text = updateNowText,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-                Grid.SetColumnSpan(buttonLabel, 2);
-
-                buttonGrid.Children.Add(progressFill);
+                var buttonLabel = ButtonLabel();
+                var fillLabel = ButtonLabel();
+                fillLabel.Foreground = ThemeBrush("TextOnAccentFillColorPrimaryBrush");
+                var fillClip = new RectangleGeometry();
+                var progressFill = new Grid
+                {
+                    Background = AccentBrush,
+                    CornerRadius = new CornerRadius(4),
+                    Clip = fillClip,
+                    Visibility = Visibility.Collapsed
+                };
+                progressFill.Children.Add(fillLabel);
+                var buttonGrid = new Grid();
                 buttonGrid.Children.Add(buttonLabel);
+                buttonGrid.Children.Add(progressFill);
+
+                void ShowDownload(double percent)
+                {
+                    buttonLabel.Text = fillLabel.Text = Loc.Format("Percent", Math.Round(percent));
+                    fillClip.Rect = new Windows.Foundation.Rect(0, 0, buttonGrid.ActualWidth * percent / 100.0, buttonGrid.ActualHeight);
+                }
 
                 var dialog = new ContentDialog
                 {
-                    Title = $"Update verfügbar ({update.LatestVersion})",
+                    Title = Loc.Format("Update_Title", update.LatestVersion),
                     Content = contentPanel,
-                    PrimaryButtonText = "Jetzt aktualisieren",
-                    CloseButtonText = "Später",
+                    PrimaryButtonText = updateNowText,
+                    CloseButtonText = laterText,
                     DefaultButton = ContentDialogButton.Primary
-                };
-
-                Button? primaryBtn = null;
-                dialog.Opened += (s, args) =>
-                {
-                    primaryBtn = FindVisualChild<Button>(dialog, b => b.Content?.ToString() == "Jetzt aktualisieren");
-                    if (primaryBtn != null)
-                    {
-                        primaryBtn.HorizontalAlignment = HorizontalAlignment.Stretch;
-                        primaryBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-                        primaryBtn.VerticalContentAlignment = VerticalAlignment.Stretch;
-                        primaryBtn.Content = buttonGrid;
-                    }
                 };
 
                 dialog.PrimaryButtonClick += async (s, args) =>
                 {
                     args.Cancel = true;
 
-                    dialog.IsPrimaryButtonEnabled = false;
-                    dialog.IsSecondaryButtonEnabled = false;
-                    if (primaryBtn != null) primaryBtn.IsEnabled = false;
-
-                    var closeBtn = FindVisualChild<Button>(dialog, b => b.Content?.ToString() == "Später");
-                    if (closeBtn != null) closeBtn.IsEnabled = false;
-
-                    buttonLabel.Text = "0 %";
-
-                    var progress = new Progress<double>(percent =>
+                    // Knöpfe über ihren Namen in der Dialogvorlage suchen, der Text ist dafür nicht zuverlässig.
+                    var primaryBtn = FindVisualChild<Button>(dialog, b => b.Name == "PrimaryButton");
+                    var closeBtn = FindVisualChild<Button>(dialog, b => b.Name == "CloseButton");
+                    if (primaryBtn != null && !ReferenceEquals(primaryBtn.Content, buttonGrid))
                     {
-                        double totalWidth = buttonGrid.ActualWidth;
-                        if (totalWidth > 0)
-                            progressFill.Width = totalWidth * (percent / 100.0);
-                        buttonLabel.Text = $"{Math.Round(percent)} %";
-                    });
+                        // Ohne Innenabstand und Rahmen, sonst wäre der Balken kleiner als der Knopf.
+                        primaryBtn.MinHeight = primaryBtn.ActualHeight;
+                        primaryBtn.Padding = new Thickness(0);
+                        primaryBtn.BorderThickness = new Thickness(0);
+                        primaryBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+                        primaryBtn.VerticalContentAlignment = VerticalAlignment.Stretch;
+                        primaryBtn.Content = buttonGrid;
+                    }
+
+                    dialog.IsPrimaryButtonEnabled = false;
+                    if (primaryBtn != null) primaryBtn.IsEnabled = false;
+                    if (closeBtn != null) closeBtn.IsEnabled = false;
+                    buttonLabel.Foreground = PrimaryBrush;
+                    progressFill.Visibility = Visibility.Visible;
+                    ShowDownload(0);
+                    var progress = new Progress<double>(ShowDownload);
 
                     try
                     {
@@ -2863,8 +3102,9 @@ namespace WindowsCleaner
                     catch (Exception ex)
                     {
                         // Erneut versuchen oder schließen ermöglichen.
-                        progressFill.Width = 0;
-                        buttonLabel.Text = "Fehler – erneut versuchen";
+                        progressFill.Visibility = Visibility.Collapsed;
+                        buttonLabel.ClearValue(TextBlock.ForegroundProperty);
+                        buttonLabel.Text = Loc.Get("Update_Retry");
                         dialog.IsPrimaryButtonEnabled = true;
                         if (primaryBtn != null) primaryBtn.IsEnabled = true;
                         if (closeBtn != null) closeBtn.IsEnabled = true;
@@ -2880,7 +3120,7 @@ namespace WindowsCleaner
                 if (manual)
                 {
                     UpdateStatusText.Foreground = _orangeBrush;
-                    SetTextWithFade(UpdateStatusText, "Update-Prüfung fehlgeschlagen – Internetverbindung prüfen.");
+                    SetTextWithFade(UpdateStatusText, Loc.Get("Update_CheckFailed"));
                 }
             }
             finally

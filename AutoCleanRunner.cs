@@ -8,16 +8,16 @@ namespace WindowsCleaner
     /// <summary>
     /// Führt die geplante Bereinigung ohne Fenster aus (Aufruf durch die
     /// Windows-Aufgabenplanung mit "--auto-clean --junk --browser ...").
-    /// Es erscheint keine UAC-Abfrage – DNS wird nur geleert, wenn die Aufgabe
-    /// bereits mit Adminrechten läuft.
+    /// Es erscheint keine UAC-Abfrage – DNS und Windows-Update-Cache werden nur
+    /// geleert, wenn die Aufgabe bereits mit Adminrechten läuft.
     /// </summary>
     public static class AutoCleanRunner
     {
         public const string AutoCleanArgument = "--auto-clean";
-        private const string Trigger = "Geplant";
+        private const string Trigger = HistoryTriggers.Scheduled;
 
         /// <summary>Eintrag, wenn ein geplanter Lauf nichts zu löschen fand – so sieht man im Verlauf trotzdem, dass er stattgefunden hat.</summary>
-        public const string NothingToCleanCategory = "Geplante Bereinigung";
+        public const string NothingToCleanCategory = HistoryCategories.Scheduled;
 
         private static bool _recorded;
         private static long _bytes;
@@ -36,19 +36,22 @@ namespace WindowsCleaner
             var areas = new List<string>();
             try
             {
+                // Bereiche für die Benachrichtigung (in der Sprache der Oberfläche).
                 if (Has("--junk"))
-                    areas.Add("Junk-Dateien");
+                    areas.Add(Loc.Get("Category_Junk"));
                 if (Has("--browser"))
-                    areas.Add("Browser-Cache");
+                    areas.Add(Loc.Get("Category_BrowserCache"));
                 if (Has("--explorer"))
-                    areas.Add("Explorer-Verlauf");
+                    areas.Add(Loc.Get("Category_Explorer"));
                 if (Has("--dns"))
-                    areas.Add("DNS-Cache");
+                    areas.Add(Loc.Get("Category_Dns"));
+                if (Has("--updates"))
+                    areas.Add(Loc.Get("Category_Updates"));
                 if (Has("--recyclebin"))
-                    areas.Add("Papierkorb");
+                    areas.Add(Loc.Get("Category_RecycleBin"));
 
                 if (Has("--junk"))
-                    Record("Junk-Dateien", CleanerService.CleanDirectory(Path.GetTempPath()));
+                    Record(HistoryCategories.Junk, CleanerService.CleanDirectory(Path.GetTempPath()));
 
                 if (Has("--browser"))
                 {
@@ -57,7 +60,7 @@ namespace WindowsCleaner
                         var result = CleanResult.Zero;
                         foreach (string path in BrowserCacheService.GetCachePaths(browser))
                             result += CleanerService.CleanDirectory(path);
-                        Record($"Browser-Cache · {browser}", result);
+                        Record(HistoryCategories.Browser(browser), result);
                     }
                 }
 
@@ -66,24 +69,32 @@ namespace WindowsCleaner
                     string recent = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         @"Microsoft\Windows\Recent");
-                    Record("Explorer-Verlauf", CleanerService.CleanDirectory(recent));
+                    Record(HistoryCategories.Explorer, CleanerService.CleanDirectory(recent));
                 }
 
                 if (Has("--dns"))
                 {
-                    var (exitCode, _) = CleanerService.FlushDnsCache(allowElevationPrompt: false);
+                    var (exitCode, _) = CleanerService.FlushDnsCache();
                     if (exitCode == 0)
                     {
-                        HistoryStore.Add(new HistoryEntry(DateTimeOffset.Now, "DNS-Cache", 0, 0, 0, Trigger));
+                        HistoryStore.Add(new HistoryEntry(DateTimeOffset.Now, HistoryCategories.Dns, 0, 0, 0, Trigger));
                         _recorded = true;
                     }
+                }
+
+                // Wird gerade ein Update installiert oder wartet eines auf den Neustart, bleibt der Cache unangetastet.
+                if (Has("--updates") && CleanerService.IsElevated())
+                {
+                    var updates = UpdateCleanupService.Clean();
+                    if (updates.Outcome == UpdateCleanupService.Outcome.Done)
+                        Record(HistoryCategories.Updates, new CleanResult(updates.BytesFreed, updates.FilesDeleted, updates.FailedCount));
                 }
 
                 if (Has("--recyclebin"))
                 {
                     var query = CleanerService.QueryRecycleBin();
                     if (query.Ok && query.Items > 0 && CleanerService.EmptyRecycleBin())
-                        Record("Papierkorb", new CleanResult(query.Bytes, (int)Math.Min(int.MaxValue, query.Items), 0));
+                        Record(HistoryCategories.RecycleBin, new CleanResult(query.Bytes, (int)Math.Min(int.MaxValue, query.Items), 0));
                 }
 
                 // Nichts gefunden? Trotzdem einen Eintrag schreiben, damit der Lauf sichtbar ist.

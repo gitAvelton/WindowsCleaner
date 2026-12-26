@@ -7,6 +7,19 @@ using Microsoft.Win32.TaskScheduler;
 
 namespace WindowsCleaner
 {
+    public enum ScheduleResultKind { Success, Error, Info }
+
+    /// <summary>Ergebnis von Einrichten/Entfernen der Planung mit Meldung in der Sprache der Oberfläche.</summary>
+    public sealed record ScheduleResult(ScheduleResultKind Kind, string Message)
+    {
+        public bool IsError => Kind == ScheduleResultKind.Error;
+        public bool IsSuccess => Kind == ScheduleResultKind.Success;
+
+        public static ScheduleResult Success(string message) => new(ScheduleResultKind.Success, message);
+        public static ScheduleResult Error(string message) => new(ScheduleResultKind.Error, message);
+        public static ScheduleResult Info(string message) => new(ScheduleResultKind.Info, message);
+    }
+
     /// <summary>
     /// Verwaltet den Windows-Aufgabenplaner-Task für die automatische Bereinigung.
     /// Nutzt die dahall TaskScheduler Bibliothek (Microsoft.Win32.TaskScheduler).
@@ -16,49 +29,57 @@ namespace WindowsCleaner
         public const string TaskName = "WindowsCleaner_AutoClean";
         public const string RegisterScheduleArgument = "--register-schedule";
         public const string RemoveScheduleArgument = "--remove-schedule";
-        private const string TaskDescription = "Automatische Bereinigung durch Windows Cleaner (Junk, Browser-Cache, Explorer-Verlauf, DNS, Papierkorb).";
 
         public static bool HasAnyOption(ScheduleSettings s) =>
-            s.CleanJunk || s.CleanBrowser || s.CleanExplorer || s.CleanDns || s.CleanRecycleBin;
+            s.CleanJunk || s.CleanBrowser || s.CleanExplorer || s.CleanDns || s.CleanUpdates || s.CleanRecycleBin;
 
         /// <summary>
-        /// Erstellt oder aktualisiert den geplanten Task. Braucht die Aufgabe
-        /// Adminrechte und läuft die App nicht erhöht, wird die App einmalig
-        /// per UAC mit <see cref="RegisterScheduleArgument"/> neu gestartet.
+        /// Erstellt oder aktualisiert den geplanten Task. Verweigert Windows das und läuft die
+        /// App nicht erhöht, wird sie einmalig per UAC mit <see cref="RegisterScheduleArgument"/>
+        /// neu gestartet. Das gilt auch, wenn die neue Planung selbst keine Adminrechte braucht,
+        /// die vorhandene aber mit Adminrechten angelegt wurde.
         /// </summary>
-        public static string CreateOrUpdateTask(ScheduleSettings settings)
+        public static ScheduleResult CreateOrUpdateTask(ScheduleSettings settings)
         {
             if (!HasAnyOption(settings))
             {
-                DeleteTask();
-                return "Keine Bereiche ausgewählt";
+                var removed = RemoveTask();
+                return removed.IsError ? removed : ScheduleResult.Info(Loc.Get("Schedule_NoAreas"));
             }
 
             try
             {
                 return RegisterTask(settings);
             }
-            catch (UnauthorizedAccessException) when (settings.RunWithHighestPrivileges && !CleanerService.IsElevated())
+            catch (UnauthorizedAccessException) when (!CleanerService.IsElevated())
             {
                 return RegisterElevated(settings);
             }
             catch (Exception ex)
             {
-                return $"Fehler beim Einrichten der Planung: {ex.Message}";
+                return Failed("Schedule_SetupError", ex);
             }
         }
 
+        /// <summary>Fehler protokollieren und mit Grund (falls Windows einen nennt) in der nächsten Zeile melden.</summary>
+        public static ScheduleResult Failed(string messageKey, Exception ex)
+        {
+            App.LogError(Loc.Get(messageKey), ex);
+            string reason = ex.Message.Trim();
+            return ScheduleResult.Error(reason.Length == 0 ? Loc.Get(messageKey) : Loc.Get(messageKey) + Environment.NewLine + reason);
+        }
+
         /// <summary>Registriert den Task direkt (wirft bei fehlenden Rechten).</summary>
-        public static string RegisterTask(ScheduleSettings settings)
+        public static ScheduleResult RegisterTask(ScheduleSettings settings)
         {
             var exePath = GetCleanerExePath();
             if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
-                return "Fehler: WindowsCleaner.exe nicht gefunden.";
+                return ScheduleResult.Error(Loc.Get("Schedule_ExeNotFound"));
 
             using var ts = new TaskService();
             TaskDefinition task = ts.GetTask(TaskName)?.Definition ?? ts.NewTask();
 
-            task.RegistrationInfo.Description = TaskDescription;
+            task.RegistrationInfo.Description = Loc.Get("Schedule_TaskDescription");
             task.RegistrationInfo.Author = "Windows Cleaner";
             task.Settings.DisallowStartIfOnBatteries = false;
             task.Settings.StopIfGoingOnBatteries = false;
@@ -86,10 +107,8 @@ namespace WindowsCleaner
             return SuccessMessage(settings);
         }
 
-        private static string SuccessMessage(ScheduleSettings settings) =>
-            settings.RunWithHighestPrivileges
-                ? $"Geplante Bereinigung eingerichtet: {settings.Describe()} (mit Adminrechten für DNS)."
-                : $"Geplante Bereinigung eingerichtet: {settings.Describe()}.";
+        private static ScheduleResult SuccessMessage(ScheduleSettings settings) =>
+            ScheduleResult.Success(Loc.Format(settings.RunWithHighestPrivileges ? "Schedule_SetUpAdmin" : "Schedule_SetUp", settings.Describe()));
 
         /// <summary>
         /// Erzeugt die Auslöser für Intervall, Uhrzeit, Wochentag und Tag im Monat.
@@ -151,14 +170,14 @@ namespace WindowsCleaner
         /// Entfernt die geplante Bereinigung. Wurde der Task mit Adminrechten
         /// angelegt, wird die App dafür einmalig per UAC erhöht gestartet.
         /// </summary>
-        public static string RemoveTask()
+        public static ScheduleResult RemoveTask()
         {
             try
             {
                 using var ts = new TaskService();
                 if (ts.GetTask(TaskName) != null)
                     ts.RootFolder.DeleteTask(TaskName, false);
-                return "Die geplante Bereinigung wurde entfernt.";
+                return ScheduleResult.Success(Loc.Get("Schedule_Removed"));
             }
             catch (UnauthorizedAccessException) when (!CleanerService.IsElevated())
             {
@@ -166,15 +185,15 @@ namespace WindowsCleaner
             }
             catch (Exception ex)
             {
-                return $"Fehler beim Entfernen der Planung: {ex.Message}";
+                return Failed("Schedule_RemoveError", ex);
             }
         }
 
-        private static string RemoveElevated()
+        private static ScheduleResult RemoveElevated()
         {
             var exePath = GetCleanerExePath();
             if (string.IsNullOrEmpty(exePath))
-                return "Fehler: WindowsCleaner.exe nicht gefunden.";
+                return ScheduleResult.Error(Loc.Get("Schedule_ExeNotFound"));
 
             try
             {
@@ -184,25 +203,25 @@ namespace WindowsCleaner
                     Verb = "runas"
                 });
                 if (proc == null || !proc.WaitForExit(60_000) || proc.ExitCode != 0)
-                    return "Fehler: Die Planung konnte nicht entfernt werden.";
-                return "Die geplante Bereinigung wurde entfernt.";
+                    return ScheduleResult.Error(Loc.Get("Schedule_RemoveFailed"));
+                return ScheduleResult.Success(Loc.Get("Schedule_Removed"));
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return "Fehler: Abgebrochen – zum Entfernen dieser Planung sind Adminrechte nötig.";
+                return ScheduleResult.Error(Loc.Get("Schedule_RemoveCancelled"));
             }
             catch (Exception ex)
             {
-                return $"Fehler beim Entfernen der Planung: {ex.Message}";
+                return Failed("Schedule_RemoveError", ex);
             }
         }
 
         /// <summary>Startet die App einmalig erhöht, damit sie den Task mit Adminrechten anlegt.</summary>
-        private static string RegisterElevated(ScheduleSettings settings)
+        private static ScheduleResult RegisterElevated(ScheduleSettings settings)
         {
             var exePath = GetCleanerExePath();
             if (string.IsNullOrEmpty(exePath))
-                return "Fehler: WindowsCleaner.exe nicht gefunden.";
+                return ScheduleResult.Error(Loc.Get("Schedule_ExeNotFound"));
 
             try
             {
@@ -213,34 +232,19 @@ namespace WindowsCleaner
                     Verb = "runas"
                 });
                 if (proc == null || !proc.WaitForExit(60_000))
-                    return "Fehler: Die Planung konnte nicht mit Adminrechten eingerichtet werden.";
+                    return ScheduleResult.Error(Loc.Get("Schedule_AdminFailed"));
 
                 return proc.ExitCode == 0
                     ? SuccessMessage(settings)
-                    : "Fehler: Die Planung konnte nicht mit Adminrechten eingerichtet werden.";
+                    : ScheduleResult.Error(Loc.Get("Schedule_AdminFailed"));
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return "Fehler: Abgebrochen – für DNS in der Planung sind Adminrechte nötig.";
+                return ScheduleResult.Error(Loc.Get("Schedule_AdminCancelled"));
             }
             catch (Exception ex)
             {
-                return $"Fehler beim Einrichten der Planung: {ex.Message}";
-            }
-        }
-
-        /// <summary>Löscht den geplanten Task.</summary>
-        public static void DeleteTask()
-        {
-            try
-            {
-                using var ts = new TaskService();
-                if (ts.GetTask(TaskName) != null)
-                    ts.RootFolder.DeleteTask(TaskName, false);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Task löschen fehlgeschlagen: {ex.Message}");
+                return Failed("Schedule_SetupError", ex);
             }
         }
 
@@ -308,6 +312,7 @@ namespace WindowsCleaner
             if (settings.CleanBrowser) parts.Add("--browser");
             if (settings.CleanExplorer) parts.Add("--explorer");
             if (settings.CleanDns) parts.Add("--dns");
+            if (settings.CleanUpdates) parts.Add("--updates");
             if (settings.CleanRecycleBin) parts.Add("--recyclebin");
             return string.Join(" ", parts);
         }

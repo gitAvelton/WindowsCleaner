@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="WindowsCleaner.AdminBadge"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:WindowsCleaner"
+    Width="28" Height="28" VerticalAlignment="Center" IsTabStop="False"
+    AutomationProperties.Name="{local:Loc Key=Admin_Required}">
+    <Border Background="Transparent" ToolTipService.ToolTip="{local:Loc Key=Admin_Required}">
+        <FontIcon Glyph="&#xEA18;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+</UserControl>

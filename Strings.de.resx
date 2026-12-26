@@ -1,0 +1,1330 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Tab_Clean" xml:space="preserve">
+    <value>Bereinigen</value>
+  </data>
+  <data name="Tab_Schedule" xml:space="preserve">
+    <value>Planung</value>
+  </data>
+  <data name="Tab_History" xml:space="preserve">
+    <value>Verlauf</value>
+  </data>
+  <data name="Tab_Repair" xml:space="preserve">
+    <value>Reparatur</value>
+  </data>
+  <data name="Tab_SystemInfo" xml:space="preserve">
+    <value>System-Info</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Clean_OpenTempFolder" xml:space="preserve">
+    <value>Temp-Ordner öffnen</value>
+  </data>
+  <data name="Clean_JunkTitle" xml:space="preserve">
+    <value>Junk-Dateien löschen</value>
+  </data>
+  <data name="Clean_Now" xml:space="preserve">
+    <value>Jetzt bereinigen</value>
+  </data>
+  <data name="Clean_JunkButtonName" xml:space="preserve">
+    <value>Junk-Dateien bereinigen</value>
+  </data>
+  <data name="Clean_OpenBrowserFolderTip" xml:space="preserve">
+    <value>AppData\Local öffnen (dort liegen die Browser-Ordner)</value>
+  </data>
+  <data name="Clean_OpenBrowserFolderName" xml:space="preserve">
+    <value>Browser-Ordner öffnen</value>
+  </data>
+  <data name="Clean_BrowserTitle" xml:space="preserve">
+    <value>Browser-Cache löschen</value>
+  </data>
+  <data name="Clean_BrowserAllTip" xml:space="preserve">
+    <value>Cache aller erkannten Browser bereinigen</value>
+  </data>
+  <data name="Clean_BrowserAllName" xml:space="preserve">
+    <value>Cache aller Browser bereinigen</value>
+  </data>
+  <data name="Clean_OpenRecentFolder" xml:space="preserve">
+    <value>Recent-Ordner öffnen</value>
+  </data>
+  <data name="Clean_ExplorerTitle" xml:space="preserve">
+    <value>Explorer-Verlauf löschen</value>
+  </data>
+  <data name="Clean_ExplorerButtonName" xml:space="preserve">
+    <value>Explorer-Verlauf bereinigen</value>
+  </data>
+  <data name="Clean_DnsInfo" xml:space="preserve">
+    <value>Infos zum DNS-Cache anzeigen</value>
+  </data>
+  <data name="Clean_DnsTitle" xml:space="preserve">
+    <value>DNS-Cache bereinigen</value>
+  </data>
+  <data name="Clean_OpenRecycleBin" xml:space="preserve">
+    <value>Papierkorb im Explorer öffnen</value>
+  </data>
+  <data name="Clean_BinTitle" xml:space="preserve">
+    <value>Papierkorb leeren</value>
+  </data>
+  <data name="Clean_SessionTotal" xml:space="preserve">
+    <value>In dieser Sitzung bereinigt</value>
+  </data>
+  <data name="Clean_NothingYet" xml:space="preserve">
+    <value>Noch nichts bereinigt</value>
+  </data>
+  <data name="Clean_AllTip" xml:space="preserve">
+    <value>Alle Bereiche auf einmal bereinigen (Papierkorb ausgenommen)</value>
+  </data>
+  <data name="Clean_AllName" xml:space="preserve">
+    <value>Alle Bereiche bereinigen</value>
+  </data>
+  <data name="Clean_All" xml:space="preserve">
+    <value>Alle bereinigen</value>
+  </data>
+  <data name="Browser_NoneFound" xml:space="preserve">
+    <value>Keine unterstützten Browser gefunden.</value>
+  </data>
+  <data name="Browser_NoneFoundStatus" xml:space="preserve">
+    <value>Keine unterstützten Browser gefunden</value>
+  </data>
+  <data name="Browser_OnlyTip" xml:space="preserve">
+    <value>Nur den Cache von {0} bereinigen</value>
+  </data>
+  <data name="Browser_OnlyName" xml:space="preserve">
+    <value>Nur {0}-Cache bereinigen</value>
+  </data>
+  <data name="Browser_NotFound" xml:space="preserve">
+    <value>{0}: nicht gefunden</value>
+  </data>
+  <data name="Browser_Cleaning" xml:space="preserve">
+    <value>{0} wird bereinigt...</value>
+  </data>
+  <data name="Browser_NoMoreCache" xml:space="preserve">
+    <value>{0}: kein weiterer Cache</value>
+  </data>
+  <data name="Browser_AllCleaning" xml:space="preserve">
+    <value>Alle Browser werden bereinigt...</value>
+  </data>
+  <data name="Browser_Summary" xml:space="preserve">
+    <value>Browser: {0} gelöscht</value>
+  </data>
+  <data name="Status_FolderNotFound" xml:space="preserve">
+    <value>Ordner nicht gefunden</value>
+  </data>
+  <data name="Status_FolderOpenFailed" xml:space="preserve">
+    <value>Ordner konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Status_BinOpenFailed" xml:space="preserve">
+    <value>Papierkorb konnte nicht geöffnet werden</value>
+  </data>
+  <data name="Status_Cleaning" xml:space="preserve">
+    <value>Wird bereinigt...</value>
+  </data>
+  <data name="Status_Deleted" xml:space="preserve">
+    <value>{0} gelöscht</value>
+  </data>
+  <data name="Status_CleanError" xml:space="preserve">
+    <value>Fehler beim Bereinigen</value>
+  </data>
+  <data name="Files_One" xml:space="preserve">
+    <value>{0} Datei</value>
+  </data>
+  <data name="Files_Many" xml:space="preserve">
+    <value>{0} Dateien</value>
+  </data>
+  <data name="Total_FilesDeleted" xml:space="preserve">
+    <value>{0} in dieser Sitzung gelöscht</value>
+  </data>
+  <data name="Junk_NoMore" xml:space="preserve">
+    <value>Keine weiteren Junk-Dateien</value>
+  </data>
+  <data name="Explorer_NoHistory" xml:space="preserve">
+    <value>Kein Explorer Verlauf vorhanden</value>
+  </data>
+  <data name="Bin_Empty" xml:space="preserve">
+    <value>Papierkorb ist leer</value>
+  </data>
+  <data name="Bin_Emptying" xml:space="preserve">
+    <value>Papierkorb wird geleert...</value>
+  </data>
+  <data name="Bin_EmptyFailed" xml:space="preserve">
+    <value>Papierkorb konnte nicht vollständig geleert werden</value>
+  </data>
+  <data name="Bin_Emptied" xml:space="preserve">
+    <value>Papierkorb wurde geleert</value>
+  </data>
+  <data name="Bin_Error" xml:space="preserve">
+    <value>Fehler beim Leeren</value>
+  </data>
+  <data name="Dns_Flushing" xml:space="preserve">
+    <value>DNS wird geleert...</value>
+  </data>
+  <data name="Dns_CancelledNoAdmin" xml:space="preserve">
+    <value>Abgebrochen – keine Adminrechte erteilt</value>
+  </data>
+  <data name="Dns_Flushed" xml:space="preserve">
+    <value>DNS-Cache geleert</value>
+  </data>
+  <data name="Dns_Failed" xml:space="preserve">
+    <value>DNS-Cache konnte nicht geleert werden</value>
+  </data>
+  <data name="Dns_Error" xml:space="preserve">
+    <value>Fehler beim Leeren</value>
+  </data>
+  <data name="All_Junk" xml:space="preserve">
+    <value>Junk-Dateien werden bereinigt...</value>
+  </data>
+  <data name="All_Browser" xml:space="preserve">
+    <value>Browser-Caches werden bereinigt...</value>
+  </data>
+  <data name="All_Explorer" xml:space="preserve">
+    <value>Explorer-Verlauf wird bereinigt...</value>
+  </data>
+  <data name="All_Dns" xml:space="preserve">
+    <value>DNS-Cache wird geleert...</value>
+  </data>
+  <data name="All_Done" xml:space="preserve">
+    <value>Fertig – {0} bereinigt</value>
+  </data>
+  <data name="All_DoneNothing" xml:space="preserve">
+    <value>Fertig – nichts zu bereinigen gefunden</value>
+  </data>
+  <data name="All_DoneError" xml:space="preserve">
+    <value>Fertig – bei einem Schritt ist ein Fehler aufgetreten</value>
+  </data>
+  <data name="History_Total" xml:space="preserve">
+    <value>Gesamt bereinigt</value>
+  </data>
+  <data name="History_ThisMonth" xml:space="preserve">
+    <value>Dieser Monat</value>
+  </data>
+  <data name="History_LastClean" xml:space="preserve">
+    <value>Letzte Bereinigung</value>
+  </data>
+  <data name="History_Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="History_NoneYet" xml:space="preserve">
+    <value>Noch keine</value>
+  </data>
+  <data name="History_EditSchedule" xml:space="preserve">
+    <value>Planung bearbeiten</value>
+  </data>
+  <data name="History_NoSchedule" xml:space="preserve">
+    <value>Keine geplante Bereinigung eingerichtet</value>
+  </data>
+  <data name="History_ScheduleHint" xml:space="preserve">
+    <value>Im Tab „Planung“ kannst du eine einrichten.</value>
+  </data>
+  <data name="History_ScheduleDisabled" xml:space="preserve">
+    <value>Planung ist in der Windows-Aufgabenplanung deaktiviert</value>
+  </data>
+  <data name="History_NextClean" xml:space="preserve">
+    <value>Nächste Bereinigung: {0}</value>
+  </data>
+  <data name="History_RemoveFailed" xml:space="preserve">
+    <value>Planung konnte nicht entfernt werden</value>
+  </data>
+  <data name="History_Last14Days" xml:space="preserve">
+    <value>Letzte 14 Tage</value>
+  </data>
+  <data name="History_ChartEmpty" xml:space="preserve">
+    <value>Noch keine Bereinigungen vorhanden. Sobald du etwas bereinigst, erscheint der Verlauf hier.</value>
+  </data>
+  <data name="History_RecentCleans" xml:space="preserve">
+    <value>Letzte Bereinigungen</value>
+  </data>
+  <data name="History_ClearCleanTip" xml:space="preserve">
+    <value>Den gesamten Bereinigungsverlauf löschen</value>
+  </data>
+  <data name="History_ClearClean" xml:space="preserve">
+    <value>Bereinigungsverlauf löschen</value>
+  </data>
+  <data name="History_ListEmpty" xml:space="preserve">
+    <value>Noch keine Einträge.</value>
+  </data>
+  <data name="History_RecentRepairs" xml:space="preserve">
+    <value>Letzte Reparaturen</value>
+  </data>
+  <data name="History_ClearRepairTip" xml:space="preserve">
+    <value>Den gesamten Reparaturverlauf löschen</value>
+  </data>
+  <data name="History_ClearRepair" xml:space="preserve">
+    <value>Reparaturverlauf löschen</value>
+  </data>
+  <data name="History_RepairEmpty" xml:space="preserve">
+    <value>Noch keine Reparaturen durchgeführt.</value>
+  </data>
+  <data name="History_TriggerScheduled" xml:space="preserve">
+    <value>Automatisch durch Planung</value>
+  </data>
+  <data name="History_NothingToDelete" xml:space="preserve">
+    <value>nichts zu löschen</value>
+  </data>
+  <data name="History_Done" xml:space="preserve">
+    <value>ausgeführt</value>
+  </data>
+  <data name="Category_Junk" xml:space="preserve">
+    <value>Junk-Dateien</value>
+  </data>
+  <data name="Category_BrowserCache" xml:space="preserve">
+    <value>Browser-Cache</value>
+  </data>
+  <data name="Category_Explorer" xml:space="preserve">
+    <value>Explorer-Verlauf</value>
+  </data>
+  <data name="Category_Dns" xml:space="preserve">
+    <value>DNS-Cache</value>
+  </data>
+  <data name="Category_RecycleBin" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="Category_Scheduled" xml:space="preserve">
+    <value>Geplante Bereinigung</value>
+  </data>
+  <data name="Repair_Title" xml:space="preserve">
+    <value>System-Reparatur</value>
+  </data>
+  <data name="Repair_Intro" xml:space="preserve">
+    <value>Diese Tools prüfen und reparieren Windows-Systemdateien. Sie sind nur nötig, wenn Probleme auftreten wie: Systemabstürze, Bluescreens, fehlende/fehlerhafte Systemdateien, Windows-Updates schlagen fehl, Startprobleme, Dateisystemfehler auf Laufwerk C:.</value>
+  </data>
+  <data name="Repair_SelectDism" xml:space="preserve">
+    <value>DISM auswählen</value>
+  </data>
+  <data name="Repair_DismTip" xml:space="preserve">
+    <value>Repariert den Windows-Komponentenspeicher (WinSxS). Lädt fehlende/beschädigte Dateien über Windows Update herunter. Sollte VOR SFC ausgeführt werden.</value>
+  </data>
+  <data name="Repair_DismInfo" xml:space="preserve">
+    <value>Info zu DISM</value>
+  </data>
+  <data name="Repair_SelectSfc" xml:space="preserve">
+    <value>SFC auswählen</value>
+  </data>
+  <data name="Repair_SfcTip" xml:space="preserve">
+    <value>Prüft und repariert geschützte Windows-Systemdateien. Ersetzt beschädigte Dateien durch zwischengespeicherte Kopien. Läuft am besten NACH DISM.</value>
+  </data>
+  <data name="Repair_SfcInfo" xml:space="preserve">
+    <value>Info zu SFC</value>
+  </data>
+  <data name="Repair_SelectChkdsk" xml:space="preserve">
+    <value>CHKDSK auswählen</value>
+  </data>
+  <data name="Repair_ChkdskSubtitle" xml:space="preserve">
+    <value>(Festplatte überprüfen)</value>
+  </data>
+  <data name="Repair_ChkdskTip" xml:space="preserve">
+    <value>Scan: prüft das Dateisystem von Laufwerk C: im laufenden Betrieb (nur lesend). Reparieren: plant eine vollständige Prüfung inkl. defekter Sektoren für den nächsten Neustart.</value>
+  </data>
+  <data name="Repair_ChkdskInfo" xml:space="preserve">
+    <value>Info zu CHKDSK</value>
+  </data>
+  <data name="Repair_ScanTip" xml:space="preserve">
+    <value>Prüft mit allen angehakten Werkzeugen, ohne etwas zu ändern</value>
+  </data>
+  <data name="Repair_Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Repair_FixTip" xml:space="preserve">
+    <value>Repariert mit allen angehakten Werkzeugen (Adminrechte erforderlich)</value>
+  </data>
+  <data name="Repair_Fix" xml:space="preserve">
+    <value>Reparieren</value>
+  </data>
+  <data name="Repair_ShowHistory" xml:space="preserve">
+    <value>Reparaturverlauf anzeigen</value>
+  </data>
+  <data name="Repair_SelectTool" xml:space="preserve">
+    <value>Bitte mindestens ein Werkzeug auswählen.</value>
+  </data>
+  <data name="Repair_ModeFix" xml:space="preserve">
+    <value>Reparatur</value>
+  </data>
+  <data name="Repair_ModeScan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="Repair_PreparingFix" xml:space="preserve">
+    <value>Reparatur wird vorbereitet...</value>
+  </data>
+  <data name="Repair_PreparingScan" xml:space="preserve">
+    <value>Scan wird vorbereitet...</value>
+  </data>
+  <data name="Repair_ChkdskScheduling" xml:space="preserve">
+    <value>CHKDSK wird geplant ({0}/{1})...</value>
+  </data>
+  <data name="Repair_RunningFix" xml:space="preserve">
+    <value>{0} Reparatur läuft ({1}/{2}) – das kann einige Minuten dauern...</value>
+  </data>
+  <data name="Repair_RunningScan" xml:space="preserve">
+    <value>{0} Scan läuft ({1}/{2}) – das kann einige Minuten dauern...</value>
+  </data>
+  <data name="Repair_ToolSuccess" xml:space="preserve">
+    <value>Erfolgreich abgeschlossen.</value>
+  </data>
+  <data name="Repair_ToolError" xml:space="preserve">
+    <value>Fehler (Exit-Code {0}).</value>
+  </data>
+  <data name="Repair_ResultsFix" xml:space="preserve">
+    <value>Reparatur-Ergebnisse</value>
+  </data>
+  <data name="Repair_ResultsScan" xml:space="preserve">
+    <value>Scan-Ergebnisse</value>
+  </data>
+  <data name="Repair_StatusSuccess" xml:space="preserve">
+    <value>Erfolgreich abgeschlossen</value>
+  </data>
+  <data name="Repair_StatusCancelled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="Repair_StatusErrors" xml:space="preserve">
+    <value>Mit Fehlern beendet</value>
+  </data>
+  <data name="Repair_StatusExitCode" xml:space="preserve">
+    <value>Fehler (Exit-Code {0})</value>
+  </data>
+  <data name="Repair_Details" xml:space="preserve">
+    <value>DETAILS</value>
+  </data>
+  <data name="Repair_Duration" xml:space="preserve">
+    <value>Dauer: {0}</value>
+  </data>
+  <data name="Repair_LinesHidden" xml:space="preserve">
+    <value>... ({0} frühere Zeilen ausgeblendet)</value>
+  </data>
+  <data name="Repair_ChkdskScheduled" xml:space="preserve">
+    <value>CHKDSK wurde für den nächsten Neustart geplant.&#xA;&#xA;Beim nächsten Start wird das Laufwerk C: auf Dateisystemfehler und defekte Sektoren geprüft. Das kann einige Zeit dauern.</value>
+  </data>
+  <data name="Repair_ChkdskNotScheduled" xml:space="preserve">
+    <value>CHKDSK konnte nicht eingeplant werden.</value>
+  </data>
+  <data name="Repair_CancelledNoAdmin" xml:space="preserve">
+    <value>Abgebrochen – keine Adminrechte erteilt.</value>
+  </data>
+  <data name="Repair_ProcessFailed" xml:space="preserve">
+    <value>Prozess konnte nicht gestartet werden.</value>
+  </data>
+  <data name="Repair_Cancelled" xml:space="preserve">
+    <value>Abgebrochen.</value>
+  </data>
+  <data name="SysInfo_DeviceName" xml:space="preserve">
+    <value>Gerätename</value>
+  </data>
+  <data name="SysInfo_Processor" xml:space="preserve">
+    <value>Prozessor</value>
+  </data>
+  <data name="SysInfo_Graphics" xml:space="preserve">
+    <value>Grafik</value>
+  </data>
+  <data name="SysInfo_Memory" xml:space="preserve">
+    <value>Arbeitsspeicher</value>
+  </data>
+  <data name="SysInfo_Storage" xml:space="preserve">
+    <value>Speicher</value>
+  </data>
+  <data name="SysInfo_Windows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="SysInfo_Model" xml:space="preserve">
+    <value>Modell</value>
+  </data>
+  <data name="SysInfo_Uptime" xml:space="preserve">
+    <value>Betriebszeit</value>
+  </data>
+  <data name="SysInfo_Loading" xml:space="preserve">
+    <value>Wird geladen...</value>
+  </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="Uptime_OneDay" xml:space="preserve">
+    <value>1 Tag, {0}</value>
+  </data>
+  <data name="Uptime_Days" xml:space="preserve">
+    <value>{0} Tage, {1}</value>
+  </data>
+  <data name="Schedule_Title" xml:space="preserve">
+    <value>Geplante Bereinigung</value>
+  </data>
+  <data name="Schedule_Active" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Schedule_CatchUp" xml:space="preserve">
+    <value>Der letzte verpasste Termin wird nachgeholt.</value>
+  </data>
+  <data name="Schedule_CatchUpName" xml:space="preserve">
+    <value>Info: Der letzte verpasste Termin wird nachgeholt.</value>
+  </data>
+  <data name="Schedule_CatchUpMonthly" xml:space="preserve">
+    <value>Der letzte verpasste Termin wird nachgeholt.&#xA;In Monaten ohne diesen Tag wird am letzten Tag des Monats bereinigt.</value>
+  </data>
+  <data name="Schedule_Intro" xml:space="preserve">
+    <value>Wähle die Bereiche aus, die automatisch über die Windows-Aufgabenplanung bereinigt werden.</value>
+  </data>
+  <data name="Schedule_Junk" xml:space="preserve">
+    <value>Junk-Dateien (Temp-Ordner)</value>
+  </data>
+  <data name="Schedule_Browser" xml:space="preserve">
+    <value>Browser-Cache (erkannte Browser)</value>
+  </data>
+  <data name="Schedule_Explorer" xml:space="preserve">
+    <value>Explorer-Verlauf (Recent)</value>
+  </data>
+  <data name="Schedule_Dns" xml:space="preserve">
+    <value>DNS-Cache</value>
+  </data>
+  <data name="Schedule_RecycleBin" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="Schedule_RemoveTip" xml:space="preserve">
+    <value>Die eingerichtete Planung aus der Windows-Aufgabenplanung entfernen</value>
+  </data>
+  <data name="Schedule_Remove" xml:space="preserve">
+    <value>Planung entfernen</value>
+  </data>
+  <data name="Schedule_Save" xml:space="preserve">
+    <value>Planung speichern</value>
+  </data>
+  <data name="Schedule_Saved" xml:space="preserve">
+    <value>Gespeichert</value>
+  </data>
+  <data name="Schedule_Interval" xml:space="preserve">
+    <value>Intervall:</value>
+  </data>
+  <data name="Schedule_IntervalName" xml:space="preserve">
+    <value>Intervall</value>
+  </data>
+  <data name="Schedule_Daily" xml:space="preserve">
+    <value>Täglich</value>
+  </data>
+  <data name="Schedule_Weekly" xml:space="preserve">
+    <value>Wöchentlich</value>
+  </data>
+  <data name="Schedule_Monthly" xml:space="preserve">
+    <value>Monatlich</value>
+  </data>
+  <data name="Schedule_Time" xml:space="preserve">
+    <value>Uhrzeit:</value>
+  </data>
+  <data name="Schedule_Hour" xml:space="preserve">
+    <value>Stunde</value>
+  </data>
+  <data name="Schedule_Minute" xml:space="preserve">
+    <value>Minute</value>
+  </data>
+  <data name="Schedule_Weekday" xml:space="preserve">
+    <value>Wochentag:</value>
+  </data>
+  <data name="Schedule_WeekdayName" xml:space="preserve">
+    <value>Wochentag</value>
+  </data>
+  <data name="Schedule_MonthDay" xml:space="preserve">
+    <value>Tag im Monat:</value>
+  </data>
+  <data name="Schedule_MonthDayName" xml:space="preserve">
+    <value>Tag im Monat</value>
+  </data>
+  <data name="Schedule_MonthDayTip" xml:space="preserve">
+    <value>Hat ein Monat weniger Tage (z. B. Februar), wird an dessen letztem Tag bereinigt.</value>
+  </data>
+  <data name="Schedule_Disabled" xml:space="preserve">
+    <value>In der Aufgabenplanung deaktiviert</value>
+  </data>
+  <data name="Schedule_None" xml:space="preserve">
+    <value>Keine Planung eingerichtet</value>
+  </data>
+  <data name="Schedule_SaveError" xml:space="preserve">
+    <value>Fehler beim Speichern der Planung</value>
+  </data>
+  <data name="Schedule_RemoveError" xml:space="preserve">
+    <value>Fehler beim Entfernen der Planung</value>
+  </data>
+  <data name="Schedule_ShortDaily" xml:space="preserve">
+    <value>Täglich um {0}</value>
+  </data>
+  <data name="Schedule_ShortMonthly" xml:space="preserve">
+    <value>Monatlich am {0} um {1}</value>
+  </data>
+  <data name="Schedule_ShortWeekly" xml:space="preserve">
+    <value>Jeden {0} um {1}</value>
+  </data>
+  <data name="Schedule_DescDaily" xml:space="preserve">
+    <value>täglich um {0}</value>
+  </data>
+  <data name="Schedule_DescMonthly" xml:space="preserve">
+    <value>monatlich am {0} um {1}</value>
+  </data>
+  <data name="Schedule_DescMonthlyLast" xml:space="preserve">
+    <value>monatlich am {0} um {1} (in kürzeren Monaten am letzten Tag)</value>
+  </data>
+  <data name="Schedule_DescWeekly" xml:space="preserve">
+    <value>jeden {0} um {1}</value>
+  </data>
+  <data name="Interval_Daily" xml:space="preserve">
+    <value>täglich</value>
+  </data>
+  <data name="Interval_Weekly" xml:space="preserve">
+    <value>wöchentlich</value>
+  </data>
+  <data name="Interval_Monthly" xml:space="preserve">
+    <value>monatlich</value>
+  </data>
+  <data name="Schedule_TaskDescription" xml:space="preserve">
+    <value>Automatische Bereinigung durch Windows Cleaner (Junk, Browser-Cache, Explorer-Verlauf, DNS, Windows-Update-Cache, Papierkorb).</value>
+  </data>
+  <data name="Schedule_NoAreas" xml:space="preserve">
+    <value>Keine Bereiche ausgewählt</value>
+  </data>
+  <data name="Schedule_SetupError" xml:space="preserve">
+    <value>Fehler beim Einrichten der Planung</value>
+  </data>
+  <data name="Schedule_ExeNotFound" xml:space="preserve">
+    <value>WindowsCleaner.exe wurde nicht gefunden</value>
+  </data>
+  <data name="Schedule_SetUp" xml:space="preserve">
+    <value>Geplante Bereinigung eingerichtet: {0}.</value>
+  </data>
+  <data name="Schedule_SetUpAdmin" xml:space="preserve">
+    <value>Geplante Bereinigung eingerichtet: {0} (mit Adminrechten).</value>
+  </data>
+  <data name="Schedule_Removed" xml:space="preserve">
+    <value>Die geplante Bereinigung wurde entfernt.</value>
+  </data>
+  <data name="Schedule_RemoveFailed" xml:space="preserve">
+    <value>Die Planung konnte nicht entfernt werden</value>
+  </data>
+  <data name="Schedule_RemoveCancelled" xml:space="preserve">
+    <value>Abgebrochen – zum Entfernen dieser Planung sind Adminrechte nötig</value>
+  </data>
+  <data name="Schedule_AdminFailed" xml:space="preserve">
+    <value>Die Planung konnte nicht mit Adminrechten eingerichtet werden</value>
+  </data>
+  <data name="Schedule_AdminCancelled" xml:space="preserve">
+    <value>Abgebrochen – für diese Planung sind Adminrechte nötig</value>
+  </data>
+  <data name="Settings_Tagline" xml:space="preserve">
+    <value>Schnell, transparent und ohne Schnickschnack – nur bereinigen, was unten beschrieben ist.</value>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Settings_Summary" xml:space="preserve">
+    <value>Windows Cleaner löscht unnötige Zwischendateien – keine Cookies, keine Passwörter, keine persönlichen Dateien.</value>
+  </data>
+  <data name="Settings_GitHubProfileTip" xml:space="preserve">
+    <value>GitHub-Profil von gitAvelton öffnen</value>
+  </data>
+  <data name="Settings_GitHubProfileName" xml:space="preserve">
+    <value>GitHub-Profil öffnen</value>
+  </data>
+  <data name="Settings_GitHubProfile" xml:space="preserve">
+    <value>gitAvelton auf GitHub</value>
+  </data>
+  <data name="Settings_RepoTip" xml:space="preserve">
+    <value>Repository WindowsCleaner auf GitHub öffnen</value>
+  </data>
+  <data name="Settings_RepoName" xml:space="preserve">
+    <value>GitHub-Repository öffnen</value>
+  </data>
+  <data name="Settings_Repo" xml:space="preserve">
+    <value>WindowsCleaner-Repository</value>
+  </data>
+  <data name="Settings_WhatHeading" xml:space="preserve">
+    <value>Was wird genau bereinigt?</value>
+  </data>
+  <data name="Settings_Junk" xml:space="preserve">
+    <value>Junk-Dateien</value>
+  </data>
+  <data name="Settings_JunkDesc" xml:space="preserve">
+    <value>Inhalte des Temp-Ordners von Windows inklusive Unterordner. Der Temp-Ordner selbst bleibt bestehen.</value>
+  </data>
+  <data name="Settings_Browser" xml:space="preserve">
+    <value>Browser-Cache (Edge, Chrome, Firefox, Vivaldi, Opera, Brave)</value>
+  </data>
+  <data name="Settings_BrowserDesc" xml:space="preserve">
+    <value>Auf der Bereinigen-Seite erscheinen nur installierte Browser. Bereinigt werden nur deren Cache-Ordner – Cookies, gespeicherte Passwörter, Lesezeichen und Browserverlauf bleiben unangetastet.</value>
+  </data>
+  <data name="Settings_Explorer" xml:space="preserve">
+    <value>Explorer-Verlauf</value>
+  </data>
+  <data name="Settings_ExplorerDesc" xml:space="preserve">
+    <value>Inhalte des Recent-Ordners (zuletzt geöffnete Dateien im Explorer). Die Dateien selbst werden nicht gelöscht, nur ihre Verknüpfungen.</value>
+  </data>
+  <data name="Settings_Dns" xml:space="preserve">
+    <value>DNS-Cache</value>
+  </data>
+  <data name="Settings_DnsDesc" xml:space="preserve">
+    <value>Leert den DNS-Auflösungscache von Windows. Zuerst wird ohne Adminrechte versucht; ist das nicht möglich, fragt das Programm um Erlaubnis (UAC). Ohne deine Bestätigung passiert nichts.</value>
+  </data>
+  <data name="Settings_RecycleBin" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="Settings_RecycleBinDesc" xml:space="preserve">
+    <value>Anzahl und Größe stehen auf der Bereinigen-Seite neben dem Knopf. Ein Klick leert ihn sofort und endgültig. „Alle bereinigen“ lässt den Papierkorb bewusst aus.</value>
+  </data>
+  <data name="Settings_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_UpdatesDesc" xml:space="preserve">
+    <value>Windows Cleaner prüft nach dem Start automatisch auf neue Versionen bei GitHub und meldet sich, wenn ein Update bereitsteht. Du kannst auch jederzeit manuell prüfen:</value>
+  </data>
+  <data name="Settings_CheckUpdates" xml:space="preserve">
+    <value>Nach Updates suchen</value>
+  </data>
+  <data name="Dialog_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog_Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Dialog_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Dialog_ClearCleanTitle" xml:space="preserve">
+    <value>Bereinigungsverlauf löschen?</value>
+  </data>
+  <data name="Dialog_ClearCleanText" xml:space="preserve">
+    <value>Alle bisherigen Einträge der Bereinigungen werden unwiderruflich gelöscht. Deine Dateien und eine eingerichtete Planung bleiben davon unberührt.</value>
+  </data>
+  <data name="Dialog_ClearRepairTitle" xml:space="preserve">
+    <value>Reparaturverlauf löschen?</value>
+  </data>
+  <data name="Dialog_ClearRepairText" xml:space="preserve">
+    <value>Alle bisherigen Ergebnisse von DISM, SFC und CHKDSK werden unwiderruflich gelöscht. An Windows selbst ändert sich dadurch nichts.</value>
+  </data>
+  <data name="Update_NoInstaller" xml:space="preserve">
+    <value>Update gefunden, aber keine Installationsdatei im Release.</value>
+  </data>
+  <data name="Update_UpToDate" xml:space="preserve">
+    <value>Du bist auf dem neuesten Stand (Version {0}).</value>
+  </data>
+  <data name="Update_Found" xml:space="preserve">
+    <value>Version {0} gefunden.</value>
+  </data>
+  <data name="Update_Text" xml:space="preserve">
+    <value>Eine neue Version von Windows Cleaner steht bereit.
+Möchtest du sie jetzt herunterladen und installieren?</value>
+  </data>
+  <data name="Update_ViewChanges" xml:space="preserve">
+    <value>Änderungen auf GitHub ansehen</value>
+  </data>
+  <data name="Update_Now" xml:space="preserve">
+    <value>Jetzt aktualisieren</value>
+  </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update verfügbar ({0})</value>
+  </data>
+  <data name="Update_Later" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="Update_Retry" xml:space="preserve">
+    <value>Fehler – erneut versuchen</value>
+  </data>
+  <data name="Update_CheckFailed" xml:space="preserve">
+    <value>Update-Prüfung fehlgeschlagen – Internetverbindung prüfen.</value>
+  </data>
+  <data name="Toast_Title" xml:space="preserve">
+    <value>Geplante Bereinigung abgeschlossen</value>
+  </data>
+  <data name="Toast_Freed" xml:space="preserve">
+    <value>{0} freigegeben</value>
+  </data>
+  <data name="Toast_Nothing" xml:space="preserve">
+    <value>Es gab nichts zu bereinigen – alles ist sauber.</value>
+  </data>
+  <data name="TimeOfDay" xml:space="preserve">
+    <value>{0} Uhr</value>
+  </data>
+  <data name="Percent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="Settings_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Settings_LanguageDesc" xml:space="preserve">
+    <value>Wähle die Sprache von Windows Cleaner. Die Änderung gilt nach einem Neustart der App und bleibt auch bei Updates erhalten.</value>
+  </data>
+  <data name="Settings_LanguageRestart" xml:space="preserve">
+    <value>App neu starten</value>
+  </data>
+  <data name="Clean_UpdatesTitle" xml:space="preserve">
+    <value>Windows-Update-Reste</value>
+  </data>
+  <data name="Clean_UpdatesInfo" xml:space="preserve">
+    <value>Entfernt heruntergeladene Update-Dateien, die nach der Installation nicht mehr gebraucht werden, und den Cache der Lieferoptimierung. Installierte Updates, WinSxS und Windows.old bleiben unberührt. Benötigt Adminrechte.</value>
+  </data>
+  <data name="Updates_Cleaning" xml:space="preserve">
+    <value>Update-Reste werden entfernt...</value>
+  </data>
+  <data name="Updates_Pending" xml:space="preserve">
+    <value>Ein Update wird installiert oder wartet auf den Neustart – übersprungen</value>
+  </data>
+  <data name="Updates_Cancelled" xml:space="preserve">
+    <value>Abgebrochen – Adminrechte erforderlich</value>
+  </data>
+  <data name="Updates_Failed" xml:space="preserve">
+    <value>Update-Reste konnten nicht entfernt werden</value>
+  </data>
+  <data name="Updates_NoMore" xml:space="preserve">
+    <value>Keine Update-Reste gefunden</value>
+  </data>
+  <data name="Category_Updates" xml:space="preserve">
+    <value>Windows-Update-Reste</value>
+  </data>
+  <data name="Tab_Tweaks" xml:space="preserve">
+    <value>Anpassungen</value>
+  </data>
+  <data name="Nav_HistoryClean" xml:space="preserve">
+    <value>Bereinigungen</value>
+  </data>
+  <data name="Nav_HistoryRepair" xml:space="preserve">
+    <value>Reparaturen</value>
+  </data>
+  <data name="Nav_Toggle" xml:space="preserve">
+    <value>Navigation ein- oder ausklappen</value>
+  </data>
+  <data name="Nav_Open" xml:space="preserve">
+    <value>Navigation öffnen</value>
+  </data>
+  <data name="Nav_Close" xml:space="preserve">
+    <value>Navigation schließen</value>
+  </data>
+  <data name="TweakGroup_Desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="TweakGroup_Desktop_Desc" xml:space="preserve">
+    <value>Symbole auf dem Desktop, Verknüpfungspfeile, Kontextmenü und mehr</value>
+  </data>
+  <data name="TweakGroup_Explorer" xml:space="preserve">
+    <value>Explorer</value>
+  </data>
+  <data name="TweakGroup_Explorer_Desc" xml:space="preserve">
+    <value>Dateierweiterungen, Navigationsbereich und Startordner</value>
+  </data>
+  <data name="TweakGroup_Taskbar" xml:space="preserve">
+    <value>Taskleiste</value>
+  </data>
+  <data name="TweakGroup_Taskbar_Desc" xml:space="preserve">
+    <value>Ausrichtung, Schaltflächen, Uhrzeit und „Task beenden“</value>
+  </data>
+  <data name="TweakGroup_Start" xml:space="preserve">
+    <value>Startmenü</value>
+  </data>
+  <data name="TweakGroup_Start_Desc" xml:space="preserve">
+    <value>Websuche, Empfehlungen, zuletzt verwendete Dateien und Ruhezustand</value>
+  </data>
+  <data name="TweakGroup_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="TweakGroup_System_Desc" xml:space="preserve">
+    <value>Zwischenablage, Druck-Taste, Num-Lock, Maus und Spieleaufnahme</value>
+  </data>
+  <data name="TweakGroup_Privacy" xml:space="preserve">
+    <value>Datenschutz</value>
+  </data>
+  <data name="TweakGroup_Privacy_Desc" xml:space="preserve">
+    <value>Werbe-ID sowie Tipps und Vorschläge von Windows</value>
+  </data>
+  <data name="Tweak_ThisPc" xml:space="preserve">
+    <value>Dieser PC auf dem Desktop</value>
+  </data>
+  <data name="Tweak_ThisPc_Info" xml:space="preserve">
+    <value>Zeigt das Symbol „Dieser PC“ auf dem Desktop. Ein Doppelklick öffnet die Übersicht aller Laufwerke.</value>
+  </data>
+  <data name="Tweak_RecycleBin" xml:space="preserve">
+    <value>Papierkorb auf dem Desktop</value>
+  </data>
+  <data name="Tweak_RecycleBin_Info" xml:space="preserve">
+    <value>Zeigt das Papierkorb-Symbol auf dem Desktop. Ausgeschaltet bleibt der Papierkorb im Explorer erreichbar.</value>
+  </data>
+  <data name="Tweak_ShortcutArrow" xml:space="preserve">
+    <value>Verknüpfungspfeil</value>
+  </data>
+  <data name="Tweak_ShortcutArrow_Info" xml:space="preserve">
+    <value>Der kleine Pfeil unten links auf Verknüpfungen. Ausgeschaltet sehen Verknüpfungen aus wie normale Symbole. Benötigt Adminrechte.</value>
+  </data>
+  <data name="Tweak_ShowDesktop" xml:space="preserve">
+    <value>Desktop anzeigen (Taskleistenecke)</value>
+  </data>
+  <data name="Tweak_ShowDesktop_Info" xml:space="preserve">
+    <value>Ein Klick ganz rechts unten in die Ecke der Taskleiste minimiert alle Fenster und zeigt den Desktop.</value>
+  </data>
+  <data name="Tweak_Shake" xml:space="preserve">
+    <value>Fensterleiste schütteln</value>
+  </data>
+  <data name="Tweak_Shake_Info" xml:space="preserve">
+    <value>Hältst du die Titelleiste eines Fensters fest und schüttelst es, werden alle anderen Fenster minimiert.</value>
+  </data>
+  <data name="Tweak_ClassicContextMenu" xml:space="preserve">
+    <value>Klassisches Kontextmenü</value>
+  </data>
+  <data name="Tweak_ClassicContextMenu_Info" xml:space="preserve">
+    <value>Zeigt beim Rechtsklick sofort das vollständige Kontextmenü wie in Windows 10 – ohne „Weitere Optionen anzeigen“.</value>
+  </data>
+  <data name="Tweak_FileExtensions" xml:space="preserve">
+    <value>Dateierweiterungen anzeigen</value>
+  </data>
+  <data name="Tweak_FileExtensions_Info" xml:space="preserve">
+    <value>Zeigt die Endung hinter jedem Dateinamen, z. B. „Bericht.pdf“ statt „Bericht“. Hilft, getarnte Dateien zu erkennen.</value>
+  </data>
+  <data name="Tweak_HiddenFiles" xml:space="preserve">
+    <value>Ausgeblendete Elemente anzeigen</value>
+  </data>
+  <data name="Tweak_HiddenFiles_Info" xml:space="preserve">
+    <value>Zeigt versteckte Dateien und Ordner im Explorer, z. B. den Ordner „AppData“. Sie erscheinen etwas blasser.</value>
+  </data>
+  <data name="Tweak_RecycleBinNav" xml:space="preserve">
+    <value>Papierkorb unter „Dieser PC“</value>
+  </data>
+  <data name="Tweak_RecycleBinNav_Info" xml:space="preserve">
+    <value>Zeigt den Papierkorb im Navigationsbereich des Explorers unter „Dieser PC“, direkt unter den Laufwerken.</value>
+  </data>
+  <data name="Tweak_HomeNav" xml:space="preserve">
+    <value>Startseite im Navigationsbereich</value>
+  </data>
+  <data name="Tweak_HomeNav_Info" xml:space="preserve">
+    <value>Zeigt „Startseite“ oben im Navigationsbereich des Explorers mit Schnellzugriff und zuletzt verwendeten Dateien.</value>
+  </data>
+  <data name="Tweak_GalleryNav" xml:space="preserve">
+    <value>Galerie im Navigationsbereich</value>
+  </data>
+  <data name="Tweak_GalleryNav_Info" xml:space="preserve">
+    <value>Zeigt „Galerie“ im Navigationsbereich des Explorers – eine Ansicht aller Fotos nach Datum.</value>
+  </data>
+  <data name="Tweak_OneDriveNav" xml:space="preserve">
+    <value>OneDrive im Navigationsbereich</value>
+  </data>
+  <data name="Tweak_OneDriveNav_Info" xml:space="preserve">
+    <value>Zeigt OneDrive im Navigationsbereich des Explorers. Die Dateien selbst bleiben unverändert.</value>
+  </data>
+  <data name="Tweak_Checkboxes" xml:space="preserve">
+    <value>Kontrollkästchen zum Auswählen</value>
+  </data>
+  <data name="Tweak_Checkboxes_Info" xml:space="preserve">
+    <value>Zeigt Kästchen neben Dateien und Ordnern. So lassen sich mehrere Elemente auch ohne Strg-Taste auswählen.</value>
+  </data>
+  <data name="Tweak_CompactView" xml:space="preserve">
+    <value>Kompakte Ansicht</value>
+  </data>
+  <data name="Tweak_CompactView_Info" xml:space="preserve">
+    <value>Verringert die Abstände zwischen Dateien und Ordnern im Explorer, damit mehr auf einmal sichtbar ist.</value>
+  </data>
+  <data name="Tweak_ExplorerStart" xml:space="preserve">
+    <value>Explorer öffnen in</value>
+  </data>
+  <data name="Tweak_ExplorerStart_Info" xml:space="preserve">
+    <value>Legt fest, was der Explorer beim Öffnen zeigt (Taskleistensymbol oder Windows-Taste + E). Mit dem Ordnersymbol daneben lässt sich ein eigener Ordner auswählen; der zuletzt gewählte bleibt unten in der Liste.</value>
+  </data>
+  <data name="ExplorerStart_Browse" xml:space="preserve">
+    <value>Eigenen Ordner auswählen</value>
+  </data>
+  <data name="ExplorerStart_ThisPc" xml:space="preserve">
+    <value>Dieser PC</value>
+  </data>
+  <data name="ExplorerStart_Home" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="ExplorerStart_desktop" xml:space="preserve">
+    <value>Desktop</value>
+  </data>
+  <data name="ExplorerStart_downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="ExplorerStart_documents" xml:space="preserve">
+    <value>Dokumente</value>
+  </data>
+  <data name="ExplorerStart_pictures" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="ExplorerStart_music" xml:space="preserve">
+    <value>Musik</value>
+  </data>
+  <data name="ExplorerStart_videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="Tweak_TaskbarLeft" xml:space="preserve">
+    <value>Taskleistensymbole links ausrichten</value>
+  </data>
+  <data name="Tweak_TaskbarLeft_Info" xml:space="preserve">
+    <value>Setzt Start-Schaltfläche und Apps an den linken Rand der Taskleiste wie in Windows 10 statt in die Mitte.</value>
+  </data>
+  <data name="Tweak_TaskViewButton" xml:space="preserve">
+    <value>Schaltfläche „Aufgabenansicht“</value>
+  </data>
+  <data name="Tweak_TaskViewButton_Info" xml:space="preserve">
+    <value>Zeigt in der Taskleiste die Schaltfläche für die Übersicht aller offenen Fenster und virtuellen Desktops.</value>
+  </data>
+  <data name="Tweak_ClockSeconds" xml:space="preserve">
+    <value>Uhrzeit mit Sekunden</value>
+  </data>
+  <data name="Tweak_ClockSeconds_Info" xml:space="preserve">
+    <value>Zeigt in der Taskleiste die Uhrzeit mit Sekunden, z. B. 14:32:07.</value>
+  </data>
+  <data name="Tweak_EndTask" xml:space="preserve">
+    <value>„Task beenden“ in der Taskleiste</value>
+  </data>
+  <data name="Tweak_EndTask_Info" xml:space="preserve">
+    <value>Fügt beim Rechtsklick auf eine geöffnete App in der Taskleiste „Task beenden“ hinzu – hängende Programme lassen sich so ohne Task-Manager schließen.</value>
+  </data>
+  <data name="Tweak_WebSearch" xml:space="preserve">
+    <value>Websuche im Startmenü</value>
+  </data>
+  <data name="Tweak_WebSearch_Info" xml:space="preserve">
+    <value>Zeigt bei der Suche im Startmenü auch Ergebnisse aus dem Internet (Bing). Ausgeschaltet sucht Windows nur auf dem PC – schneller und privater. Benötigt Adminrechte.</value>
+  </data>
+  <data name="Tweak_StartRecommendations" xml:space="preserve">
+    <value>Empfehlungen im Startmenü</value>
+  </data>
+  <data name="Tweak_StartRecommendations_Info" xml:space="preserve">
+    <value>Zeigt im Startmenü Tipps, Empfehlungen und kürzlich hinzugefügte Apps. Windows zeigt nur dann etwas an, wenn es gerade Empfehlungen gibt.</value>
+  </data>
+  <data name="Tweak_RecentFiles" xml:space="preserve">
+    <value>Zuletzt verwendete Dateien</value>
+  </data>
+  <data name="Tweak_RecentFiles_Info" xml:space="preserve">
+    <value>Zeigt zuletzt geöffnete Dateien im Startmenü. Beim Ausschalten wird die Liste nur ausgeblendet und ist nach dem Einschalten wieder da.</value>
+  </data>
+  <data name="Tweak_ClipboardHistory" xml:space="preserve">
+    <value>Zwischenablageverlauf</value>
+  </data>
+  <data name="Tweak_ClipboardHistory_Info" xml:space="preserve">
+    <value>Speichert mehrere kopierte Elemente. Mit Windows-Taste + V wählst du aus, was eingefügt werden soll.</value>
+  </data>
+  <data name="Tweak_PrintScreen" xml:space="preserve">
+    <value>Screenshot mit der Druck-Taste</value>
+  </data>
+  <data name="Tweak_PrintScreen_Info" xml:space="preserve">
+    <value>Die Druck-Taste öffnet das Snipping Tool, mit dem du einen Bereich auswählen kannst. Ausgeschaltet kopiert sie den ganzen Bildschirm.</value>
+  </data>
+  <data name="Tweak_NumLock" xml:space="preserve">
+    <value>Num-Lock beim Start aktivieren</value>
+  </data>
+  <data name="Tweak_NumLock_Info" xml:space="preserve">
+    <value>Schaltet den Ziffernblock nach dem Anmelden automatisch ein. Gilt ab der nächsten Anmeldung.</value>
+  </data>
+  <data name="Tweak_MouseAcceleration" xml:space="preserve">
+    <value>Mausbeschleunigung</value>
+  </data>
+  <data name="Tweak_MouseAcceleration_Info" xml:space="preserve">
+    <value>„Zeigerbeschleunigung verbessern“: Schnelle Bewegungen bewegen den Zeiger weiter. Für Spiele ist es meist ausgeschaltet genauer.</value>
+  </data>
+  <data name="Tweak_GameDvr" xml:space="preserve">
+    <value>Spielaufnahme im Hintergrund</value>
+  </data>
+  <data name="Tweak_GameDvr_Info" xml:space="preserve">
+    <value>Xbox Game Bar nimmt Spiele im Hintergrund auf. Ausgeschaltet spart das Leistung.</value>
+  </data>
+  <data name="Tweak_AdvertisingId" xml:space="preserve">
+    <value>Werbe-ID</value>
+  </data>
+  <data name="Tweak_AdvertisingId_Info" xml:space="preserve">
+    <value>Apps dürfen eine Werbe-ID nutzen, um dir personalisierte Werbung zu zeigen.</value>
+  </data>
+  <data name="Tweak_WindowsTips" xml:space="preserve">
+    <value>Tipps und Vorschläge von Windows</value>
+  </data>
+  <data name="Tweak_WindowsTips_Info" xml:space="preserve">
+    <value>Tipps, Vorschläge in den Einstellungen und Hinweise wie „Holen Sie mehr aus Windows heraus“.</value>
+  </data>
+  <data name="Tweaks_Reset" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Tweaks_ResetTip" xml:space="preserve">
+    <value>Alle Einstellungen dieser Gruppe auf den Windows-Standard zurücksetzen</value>
+  </data>
+  <data name="Tweaks_RestartHint" xml:space="preserve">
+    <value>Einige Änderungen werden erst nach einem Neustart des Explorers sichtbar. Taskleiste und Desktop sind dabei kurz weg.</value>
+  </data>
+  <data name="Tweaks_RestartExplorer" xml:space="preserve">
+    <value>Explorer neu starten</value>
+  </data>
+  <data name="Tweaks_SignInHint" xml:space="preserve">
+    <value>Diese Änderung gilt ab der nächsten Anmeldung.</value>
+  </data>
+  <data name="Tweaks_AdminCancelled" xml:space="preserve">
+    <value>Abgebrochen – für diese Einstellung sind Adminrechte erforderlich.</value>
+  </data>
+  <data name="Tweaks_Failed" xml:space="preserve">
+    <value>Die Einstellung konnte nicht geändert werden.</value>
+  </data>
+  <data name="Tweaks_PreviewOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Tweaks_PreviewOn" xml:space="preserve">
+    <value>Ein</value>
+  </data>
+  <data name="Tweaks_Preview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
+  <data name="Tweaks_RestartNeeded" xml:space="preserve">
+    <value>Ein Explorer Neustart wird für die Anpassungen benötigt.</value>
+  </data>
+  <data name="Tweaks_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Tab_Shortcuts" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="Theme_ToLight" xml:space="preserve">
+    <value>Auf hellen Modus wechseln</value>
+  </data>
+  <data name="Theme_ToDark" xml:space="preserve">
+    <value>Auf dunklen Modus wechseln</value>
+  </data>
+  <data name="Tweak_HibernateMenu" xml:space="preserve">
+    <value>Ruhezustand im Ein/Aus-Menü</value>
+  </data>
+  <data name="Tweak_HibernateMenu_Info" xml:space="preserve">
+    <value>Schreibt den aktuellen Arbeitsspeicher auf die Festplatte (hiberfil.sys) und schaltet den PC vollständig ab. Beim nächsten Start sind alle geöffneten Apps wieder da.</value>
+  </data>
+  <data name="Tweaks_AdminDeclined" xml:space="preserve">
+    <value>Ohne Adminrechte: Windows fragt nur bei Schaltern nach, die sie brauchen.</value>
+  </data>
+  <data name="Shortcuts_Search" xml:space="preserve">
+    <value>Funktion suchen, z. B. Screenshot oder Fenster teilen</value>
+  </data>
+  <data name="Shortcuts_Clear" xml:space="preserve">
+    <value>Suche löschen</value>
+  </data>
+  <data name="Shortcuts_Record" xml:space="preserve">
+    <value>Tasten drücken</value>
+  </data>
+  <data name="Shortcuts_RecordStop" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Shortcuts_RecordTip" xml:space="preserve">
+    <value>Shortcut mit der Tastatur suchen. Solange das aktiv ist, führt Windows die Tasten nicht aus. Ausnahmen: Windows + L und Strg + Alt + Entf.</value>
+  </data>
+  <data name="Shortcuts_RecordHint" xml:space="preserve">
+    <value>Drücke eine Taste oder Kombination – sie wird nur gesucht</value>
+  </data>
+  <data name="Shortcuts_RecordFailed" xml:space="preserve">
+    <value>Die Tastatur lässt sich gerade nicht abfragen.</value>
+  </data>
+  <data name="Shortcuts_None" xml:space="preserve">
+    <value>Kein passender Shortcut gefunden</value>
+  </data>
+  <data name="Schedule_Updates" xml:space="preserve">
+    <value>Windows-Update-Cache</value>
+  </data>
+  <data name="Dns_Empty" xml:space="preserve">
+    <value>DNS-Cache ist bereits leer</value>
+  </data>
+  <data name="Updates_Scanning" xml:space="preserve">
+    <value>Suche nach Update-Resten...</value>
+  </data>
+  <data name="Status_AskingAdmin" xml:space="preserve">
+    <value>Adminrechte werden angefragt...</value>
+  </data>
+  <data name="Admin_Required" xml:space="preserve">
+    <value>Benötigt Administratorrechte</value>
+  </data>
+  <data name="Setup_Title" xml:space="preserve">
+    <value>Windows Cleaner installieren</value>
+  </data>
+  <data name="Setup_TitleUninstall" xml:space="preserve">
+    <value>Windows Cleaner deinstallieren</value>
+  </data>
+  <data name="Setup_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Setup_UpdateFromTo" xml:space="preserve">
+    <value>Update von Version {0} auf {1}</value>
+  </data>
+  <data name="Setup_Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="Setup_StartMenu" xml:space="preserve">
+    <value>Startmenüverknüpfung erstellen</value>
+  </data>
+  <data name="Setup_Desktop" xml:space="preserve">
+    <value>Desktopverknüpfung erstellen</value>
+  </data>
+  <data name="Setup_Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Setup_Update" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Setup_Reinstall" xml:space="preserve">
+    <value>Neu installieren</value>
+  </data>
+  <data name="Setup_Uninstall" xml:space="preserve">
+    <value>Deinstallieren</value>
+  </data>
+  <data name="Setup_Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Setup_Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Setup_Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="Setup_Launch" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="Setup_Preparing" xml:space="preserve">
+    <value>Wird vorbereitet...</value>
+  </data>
+  <data name="Setup_Installing" xml:space="preserve">
+    <value>Wird installiert... {0} %</value>
+  </data>
+  <data name="Setup_Uninstalling" xml:space="preserve">
+    <value>Wird deinstalliert...</value>
+  </data>
+  <data name="Setup_Installed" xml:space="preserve">
+    <value>Windows Cleaner wurde installiert.</value>
+  </data>
+  <data name="Setup_Uninstalled" xml:space="preserve">
+    <value>Windows Cleaner wurde deinstalliert.</value>
+  </data>
+  <data name="Setup_UninstallQuestion" xml:space="preserve">
+    <value>Möchtest du Windows Cleaner von diesem PC entfernen?</value>
+  </data>
+  <data name="Setup_Failed" xml:space="preserve">
+    <value>Die Installation hat nicht geklappt. Details stehen in {0}</value>
+  </data>
+  <data name="Setup_UninstallFailed" xml:space="preserve">
+    <value>Die Deinstallation hat nicht geklappt. Details stehen in {0}</value>
+  </data>
+  <data name="Setup_Starting" xml:space="preserve">
+    <value>Wird gestartet...</value>
+  </data>
+  <data name="Setup_TitleUpdate" xml:space="preserve">
+    <value>Windows Cleaner aktualisieren</value>
+  </data>
+  <data name="Clean_SizeTip" xml:space="preserve">
+    <value>So viel wird beim Bereinigen ungefähr frei</value>
+  </data>
+  <data name="Clean_BinTip" xml:space="preserve">
+    <value>Papierkorb leeren</value>
+  </data>
+  <data name="Clean_BinName" xml:space="preserve">
+    <value>Papierkorb leeren</value>
+  </data>
+  <data name="Clean_OpenUpdatesFolder" xml:space="preserve">
+    <value>Ordner mit den heruntergeladenen Update-Dateien öffnen</value>
+  </data>
+  <data name="Settings_LeftoversDesc" xml:space="preserve">
+    <value>Wenn Windows sich aktualisiert, bleiben Dateien übrig, die danach nicht mehr gebraucht werden. Gelöscht wird nur an diesen zwei Stellen:</value>
+  </data>
+  <data name="Settings_UpdatesDownload" xml:space="preserve">
+    <value>1. Heruntergeladene Update-Dateien</value>
+  </data>
+  <data name="Settings_UpdatesDownloadDesc" xml:space="preserve">
+    <value>Die Installationspakete von Windows Update. Nach der Installation sind sie überflüssig. Sollte Windows doch einmal eines brauchen, lädt es die Datei automatisch neu herunter.</value>
+  </data>
+  <data name="Settings_UpdatesDelivery" xml:space="preserve">
+    <value>2. Cache der Lieferoptimierung</value>
+  </data>
+  <data name="Settings_UpdatesDeliveryDesc" xml:space="preserve">
+    <value>Kopien von Updates und Store-Apps, die Windows aufhebt, um sie an andere PCs weiterzugeben. Windows bietet das Löschen selbst an (Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien) und wird hier auf demselben Weg damit beauftragt.</value>
+  </data>
+  <data name="Settings_UpdatesSafe" xml:space="preserve">
+    <value>Das darf gelöscht werden: Installierte Updates, die Windows-Systemdateien (WinSxS) und die vorherige Windows-Version (Windows.old) bleiben unberührt. Wird gerade ein Update installiert oder steht ein Neustart dafür aus, wird nichts gelöscht. Benötigt Adminrechte.</value>
+  </data>
+  <data name="Tweak_TaskbarTop" xml:space="preserve">
+    <value>Taskleistensymbole oben ausrichten</value>
+  </data>
+  <data name="Tweak_TaskbarTop_Info" xml:space="preserve">
+    <value>Setzt Start-Schaltfläche und Apps an das obere Ende der Taskleiste statt in die Mitte.</value>
+  </data>
+  <data name="Tweak_TaskbarPosition" xml:space="preserve">
+    <value>Position der Taskleiste</value>
+  </data>
+  <data name="Tweak_TaskbarPosition_Info" xml:space="preserve">
+    <value>Legt fest, an welchem Bildschirmrand die Taskleiste liegt. Wirkt sofort. Automatisch ausblenden kann Windows sie nur unten; links und rechts wird das Suchfeld zu einem Symbol.</value>
+  </data>
+  <data name="TaskbarEdge_Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="TaskbarEdge_Top" xml:space="preserve">
+    <value>Oben</value>
+  </data>
+  <data name="TaskbarEdge_Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="TaskbarEdge_Bottom" xml:space="preserve">
+    <value>Unten</value>
+  </data>
+  <data name="TaskbarPosition_Failed" xml:space="preserve">
+    <value>Windows hat die neue Position nicht übernommen.</value>
+  </data>
+  <data name="NoEffect_Bing" xml:space="preserve">
+    <value>Bing ist nicht installiert</value>
+  </data>
+  <data name="NoEffect_SnippingTool" xml:space="preserve">
+    <value>Das Snipping Tool ist nicht installiert</value>
+  </data>
+  <data name="NoEffect_GameBar" xml:space="preserve">
+    <value>Die Xbox Game Bar ist nicht installiert</value>
+  </data>
+  <data name="NoEffect_Policy" xml:space="preserve">
+    <value>Durch eine Richtlinie auf diesem PC festgelegt</value>
+  </data>
+  <data name="Tweaks_Search" xml:space="preserve">
+    <value>Anpassung suchen, z. B. Taskleiste oder Papierkorb</value>
+  </data>
+  <data name="Tweaks_Changed" xml:space="preserve">
+    <value>Nur geänderte</value>
+  </data>
+  <data name="Tweaks_ChangedTip" xml:space="preserve">
+    <value>Nur Einstellungen zeigen, die vom Windows-Standard abweichen</value>
+  </data>
+  <data name="Tweaks_None" xml:space="preserve">
+    <value>Keine passende Anpassung gefunden</value>
+  </data>
+  <data name="Tweaks_NothingChanged" xml:space="preserve">
+    <value>Nichts geändert – alles steht auf dem Windows-Standard</value>
+  </data>
+  <data name="News_Heading" xml:space="preserve">
+    <value>Neuerungen</value>
+  </data>
+  <data name="News_Desc" xml:space="preserve">
+    <value>Was mit jeder Version dazugekommen ist. Klicke auf eine Version, um sie aufzuklappen.</value>
+  </data>
+  <data name="News_Installed" xml:space="preserve">
+    <value>Installiert</value>
+  </data>
+  <data name="News_Title" xml:space="preserve">
+    <value>Neu in Version {0}</value>
+  </data>
+  <data name="News_Close" xml:space="preserve">
+    <value>Los geht's</value>
+  </data>
+  <data name="Close_RepairTitle" xml:space="preserve">
+    <value>Bitte noch nicht beenden</value>
+  </data>
+  <data name="Close_RepairText" xml:space="preserve">
+    <value>Windows wird gerade geprüft oder repariert. Damit dabei nichts beschädigt wird, lässt sich das Programm erst danach beenden. Du kannst das Fenster so lange minimieren.</value>
+  </data>
+  <data name="Close_CleanTitle" xml:space="preserve">
+    <value>Die Bereinigung läuft noch</value>
+  </data>
+  <data name="Close_CleanText" xml:space="preserve">
+    <value>Sobald die Bereinigung fertig ist, lässt sich das Programm beenden.</value>
+  </data>
+  <data name="Repair_Working" xml:space="preserve">
+    <value>Wird bearbeitet</value>
+  </data>
+  <data name="Repair_Elapsed" xml:space="preserve">
+    <value>Bisherige Laufzeit</value>
+  </data>
+  <data name="News_More" xml:space="preserve">
+    <value>Weitere Neuerungen</value>
+  </data>
+  <data name="News_GitHub" xml:space="preserve">
+    <value>Version {0} auf GitHub ansehen</value>
+  </data>
+</root>

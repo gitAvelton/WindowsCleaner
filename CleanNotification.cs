@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,8 +16,6 @@ namespace WindowsCleaner
     /// </summary>
     public static class CleanNotification
     {
-        private static readonly CultureInfo DeDe = CultureInfo.GetCultureInfo("de-DE");
-
         public static void ShowScheduledResult(long bytesFreed, int filesDeleted, IReadOnlyCollection<string> areas)
         {
             try
@@ -38,19 +36,19 @@ namespace WindowsCleaner
                 if (logoUri != null)
                     builder.SetAppLogoOverride(logoUri, AppNotificationImageCrop.Default);
 
-                builder.AddText("Geplante Bereinigung abgeschlossen");
+                builder.AddText(Loc.Get("Toast_Title"));
                 if (filesDeleted > 0 || bytesFreed > 0)
                 {
-                    string line = $"{FormatSize(bytesFreed)} freigegeben";
+                    string line = Loc.Format("Toast_Freed", FormatSize(bytesFreed));
                     if (filesDeleted > 0)
-                        line += $" · {filesDeleted.ToString("N0", DeDe)} {(filesDeleted == 1 ? "Datei" : "Dateien")}";
+                        line += $" · {Loc.Files(filesDeleted)}";
                     builder.AddText(line);
                     if (areas.Count > 0)
                         builder.AddText(string.Join(" · ", areas));
                 }
                 else
                 {
-                    builder.AddText("Es gab nichts zu bereinigen – alles ist sauber.");
+                    builder.AddText(Loc.Get("Toast_Nothing"));
                     if (areas.Count > 0)
                         builder.AddText(string.Join(" · ", areas));
                 }
@@ -66,10 +64,11 @@ namespace WindowsCleaner
 
         private static string FormatSize(long bytes)
         {
+            var culture = Loc.Culture;
             if (bytes < 1024) return $"{bytes} B";
-            if (bytes < 1024L * 1024) return $"{(bytes / 1024.0).ToString("N1", DeDe)} KB";
-            if (bytes < 1024L * 1024 * 1024) return $"{(bytes / (1024.0 * 1024)).ToString("N1", DeDe)} MB";
-            return $"{(bytes / (1024.0 * 1024 * 1024)).ToString("N2", DeDe)} GB";
+            if (bytes < 1024L * 1024) return $"{(bytes / 1024.0).ToString("N1", culture)} KB";
+            if (bytes < 1024L * 1024 * 1024) return $"{(bytes / (1024.0 * 1024)).ToString("N1", culture)} MB";
+            return $"{(bytes / (1024.0 * 1024 * 1024)).ToString("N2", culture)} GB";
         }
     }
 }

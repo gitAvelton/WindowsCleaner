@@ -53,8 +53,8 @@ namespace WindowsCleaner
 
             bool scheduled = IsChkdskScheduled();
             string text = scheduled
-                ? "CHKDSK wurde für den nächsten Neustart geplant.\n\nBeim nächsten Start wird das Laufwerk C: auf Dateisystemfehler und defekte Sektoren geprüft. Das kann einige Zeit dauern."
-                : "CHKDSK konnte nicht eingeplant werden.";
+                ? Loc.Get("Repair_ChkdskScheduled")
+                : Loc.Get("Repair_ChkdskNotScheduled");
 
             if (!string.IsNullOrWhiteSpace(result.Output))
                 text += "\n\n" + result.Output;
@@ -103,11 +103,11 @@ namespace WindowsCleaner
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return new RepairToolResult(false, true, -1, "Abgebrochen – keine Adminrechte erteilt.");
+                return new RepairToolResult(false, true, -1, Loc.Get("Repair_CancelledNoAdmin"));
             }
 
             if (proc == null)
-                return new RepairToolResult(false, false, -1, "Prozess konnte nicht gestartet werden.");
+                return new RepairToolResult(false, false, -1, Loc.Get("Repair_ProcessFailed"));
 
             using (proc)
             {
@@ -134,7 +134,7 @@ namespace WindowsCleaner
                 {
                     try { proc.Kill(entireProcessTree: true); } catch { }
                     TryDelete(outFile);
-                    return new RepairToolResult(false, true, -1, "Abgebrochen.");
+                    return new RepairToolResult(false, true, -1, Loc.Get("Repair_Cancelled"));
                 }
 
                 string output = ReadToolOutput(outFile);

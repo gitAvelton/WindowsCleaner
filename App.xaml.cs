@@ -50,10 +50,47 @@ namespace WindowsCleaner
             // Bei nicht paketierten Apps enthält args.Arguments nicht zuverlässig alle Parameter.
             string[] cmdArgs = Environment.GetCommandLineArgs().Skip(1).ToArray();
 
+            // Aus der Setup-Datei gestartet: nur das Fenster für Installation, Update oder Deinstallation zeigen.
+            if (SetupEngine.Parse(cmdArgs) is { } setupRequest)
+            {
+                m_window = new SetupWindow(setupRequest);
+                m_window.Activate();
+                return;
+            }
+
             // Geplante Bereinigung: ohne Fenster arbeiten und danach beenden.
             if (AutoCleanRunner.IsAutoCleanRequest(cmdArgs))
             {
                 int code = await Task.Run(() => AutoCleanRunner.Run(cmdArgs));
+                Environment.Exit(code);
+                return;
+            }
+
+            // Erhöhter Hilfsaufruf: Anpassung in HKLM schreiben (z. B. Verknüpfungspfeil).
+            if (cmdArgs.Any(a => a.Equals(TweakService.ElevatedArgument, StringComparison.OrdinalIgnoreCase)))
+            {
+                Environment.Exit(TweakService.RunElevated(cmdArgs));
+                return;
+            }
+
+            // Erhöhter Helfer: führt Anpassungen aus, solange die App läuft (nur eine Adminabfrage).
+            if (cmdArgs.Any(a => a.Equals(TweakAdminSession.HelperArgument, StringComparison.OrdinalIgnoreCase)))
+            {
+                Environment.Exit(await Task.Run(() => TweakAdminSession.RunHelper(cmdArgs)));
+                return;
+            }
+
+            // Erhöhter Hilfsaufruf: DNS-Cache prüfen und leeren.
+            if (cmdArgs.Any(a => a.Equals(CleanerService.FlushDnsArgument, StringComparison.OrdinalIgnoreCase)))
+            {
+                Environment.Exit(await Task.Run(CleanerService.RunElevatedDnsFlush));
+                return;
+            }
+
+            // Erhöhter Hilfsaufruf: Windows-Update-Reste bereinigen.
+            if (cmdArgs.Any(a => a.Equals(UpdateCleanupService.ElevatedArgument, StringComparison.OrdinalIgnoreCase)))
+            {
+                int code = await Task.Run(() => UpdateCleanupService.RunElevatedAndWriteResult(cmdArgs));
                 Environment.Exit(code);
                 return;
             }
@@ -65,8 +102,8 @@ namespace WindowsCleaner
                 {
                     try
                     {
-                        string result = ScheduleManager.RegisterTask(ScheduleStore.Load());
-                        return result.StartsWith("Fehler", StringComparison.Ordinal) ? 1 : 0;
+                        var result = ScheduleManager.RegisterTask(ScheduleStore.Load());
+                        return result.IsError ? 1 : 0;
                     }
                     catch (Exception ex)
                     {
@@ -85,8 +122,8 @@ namespace WindowsCleaner
                 {
                     try
                     {
-                        string result = ScheduleManager.RemoveTask();
-                        return result.StartsWith("Fehler", StringComparison.Ordinal) ? 1 : 0;
+                        var result = ScheduleManager.RemoveTask();
+                        return result.IsError ? 1 : 0;
                     }
                     catch (Exception ex)
                     {

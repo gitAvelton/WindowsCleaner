@@ -12,72 +12,70 @@ namespace WindowsCleaner
         public bool CleanBrowser { get; set; } = true;
         public bool CleanExplorer { get; set; } = true;
         public bool CleanDns { get; set; } = false; // DNS braucht evtl. Admin
+        public bool CleanUpdates { get; set; } = false; // Windows-Update-Cache (braucht Adminrechte)
         public bool CleanRecycleBin { get; set; } = false; // Papierkorb (aus Sicherheitsgründen standardmäßig aus)
 
         // Reparatur-Auswahl (persistiert im Reparatur-Tab)
         public bool RepairDism { get; set; } = true;
-        public bool RepairSfc { get; set; } = true;
+        public bool RepairSfc { get; set; } = false;
         public bool RepairChkdsk { get; set; } = false;
 
         /// <summary>Intervall: Daily, Weekly, Monthly</summary>
         public string Interval { get; set; } = "Weekly";
 
-        /// <summary>Uhrzeit der Bereinigung im Format "HH:mm" (Standard 03:00).</summary>
-        public string Time { get; set; } = "03:00";
+        /// <summary>Uhrzeit der Bereinigung im Format "HH:mm" (Standard 12:12).</summary>
+        public string Time { get; set; } = "12:12";
 
         /// <summary>Wochentag bei wöchentlicher Bereinigung.</summary>
-        public DayOfWeek WeeklyDay { get; set; } = DayOfWeek.Sunday;
+        public DayOfWeek WeeklyDay { get; set; } = DayOfWeek.Monday;
 
         /// <summary>Tag im Monat (1–31) bei monatlicher Bereinigung.
         /// Hat ein Monat weniger Tage, wird an dessen letztem Tag bereinigt.</summary>
         public int MonthlyDay { get; set; } = 1;
 
-        /// <summary>Uhrzeit als TimeSpan (bei ungültigem Wert 03:00).</summary>
+        /// <summary>Uhrzeit als TimeSpan (bei ungültigem Wert 12:12).</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public TimeSpan TimeOfDay
         {
             get => TimeSpan.TryParseExact(Time, @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t < TimeSpan.FromDays(1)
                 ? t
-                : new TimeSpan(3, 0, 0);
+                : new TimeSpan(12, 12, 0);
             set => Time = new TimeSpan(value.Hours, value.Minutes, 0).ToString(@"hh\:mm", CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Intervall als deutscher Anzeigetext.</summary>
+        /// <summary>Intervall als Anzeigetext in der Sprache der Oberfläche.</summary>
         public static string IntervalDisplayName(string interval) => interval switch
         {
-            "Daily" => "täglich",
-            "Monthly" => "monatlich",
-            _ => "wöchentlich"
+            "Daily" => Loc.Get("Interval_Daily"),
+            "Monthly" => Loc.Get("Interval_Monthly"),
+            _ => Loc.Get("Interval_Weekly")
         };
 
-        private static readonly CultureInfo DeDe = CultureInfo.GetCultureInfo("de-DE");
-
-        /// <summary>Deutscher Name des Wochentags, z. B. "Montag".</summary>
-        public static string DayName(DayOfWeek day) => DeDe.DateTimeFormat.GetDayName(day);
+        /// <summary>Name des Wochentags in der Sprache der Oberfläche, z. B. "Montag" / "Monday".</summary>
+        public static string DayName(DayOfWeek day) => Loc.DayName(day);
 
         /// <summary>Kurzform für die Titelzeile, z. B. "Jeden Montag um 14:30 Uhr".</summary>
         public string DescribeShort()
         {
-            string time = TimeOfDay.ToString(@"h\:mm", CultureInfo.InvariantCulture);
+            string time = Loc.Time(TimeOfDay);
             return Interval switch
             {
-                "Daily" => $"Täglich um {time} Uhr",
-                "Monthly" => $"Monatlich am {MonthlyDay}. um {time} Uhr",
-                _ => $"Jeden {DayName(WeeklyDay)} um {time} Uhr"
+                "Daily" => Loc.Format("Schedule_ShortDaily", time),
+                "Monthly" => Loc.Format("Schedule_ShortMonthly", Loc.DayOfMonth(MonthlyDay), time),
+                _ => Loc.Format("Schedule_ShortWeekly", DayName(WeeklyDay), time)
             };
         }
 
         /// <summary>Beschreibt die Planung, z. B. "jeden Montag um 14:30 Uhr".</summary>
         public string Describe()
         {
-            string time = TimeOfDay.ToString(@"h\:mm", CultureInfo.InvariantCulture);
+            string time = Loc.Time(TimeOfDay);
             return Interval switch
             {
-                "Daily" => $"täglich um {time} Uhr",
-                "Monthly" => MonthlyDay > 28
-                    ? $"monatlich am {MonthlyDay}. um {time} Uhr (in kürzeren Monaten am letzten Tag)"
-                    : $"monatlich am {MonthlyDay}. um {time} Uhr",
-                _ => $"jeden {DayName(WeeklyDay)} um {time} Uhr"
+                "Daily" => Loc.Format("Schedule_DescDaily", time),
+                "Monthly" => Loc.Format(MonthlyDay > 28 ? "Schedule_DescMonthlyLast" : "Schedule_DescMonthly",
+                    Loc.DayOfMonth(MonthlyDay), time),
+                _ => Loc.Format("Schedule_DescWeekly", DayName(WeeklyDay), time)
             };
         }
 
@@ -108,7 +106,7 @@ namespace WindowsCleaner
                         settings.Interval = "Weekly";
                     settings.TimeOfDay = settings.TimeOfDay; // ungültige Uhrzeit normalisieren
                     if (!Enum.IsDefined(settings.WeeklyDay))
-                        settings.WeeklyDay = DayOfWeek.Sunday;
+                        settings.WeeklyDay = DayOfWeek.Monday;
                     settings.MonthlyDay = Math.Clamp(settings.MonthlyDay, 1, 31);
                     return settings;
                 }

@@ -20,7 +20,7 @@ namespace WindowsCleaner
             new(a.BytesFreed + b.BytesFreed, a.FilesDeleted + b.FilesDeleted, a.FailedCount + b.FailedCount);
     }
 
-    public static class CleanerService
+    public static partial class CleanerService
     {
         static CleanerService()
         {
@@ -88,6 +88,13 @@ namespace WindowsCleaner
                 catch { return Encoding.UTF8; }
             }
         }
+
+        /// <summary>
+        /// Programmordner von Windows Cleaner? Wird die App direkt aus einer ZIP-Datei gestartet, liegt sie
+        /// im Temp-Ordner und würde sich beim Bereinigen sonst selbst löschen.
+        /// </summary>
+        private static bool IsAppFolder(string dir) =>
+            Path.GetFileName(Environment.ProcessPath) is { Length: > 0 } exe && File.Exists(Path.Combine(dir, exe));
 
         /// <summary>
         /// Löscht rekursiv alle Dateien unter <paramref name="targetDir"/> und danach die
@@ -176,6 +183,8 @@ namespace WindowsCleaner
                     {
                         if ((File.GetAttributes(subDir) & FileAttributes.ReparsePoint) != 0)
                             continue;
+                        if (IsAppFolder(subDir))
+                            continue;
                         stack.Push(subDir);
                     }
                     catch
@@ -197,6 +206,54 @@ namespace WindowsCleaner
             return new CleanResult(bytesFreed, filesDeleted, failed);
         }
 
+        /// <summary>
+        /// Wie viel <see cref="CleanDirectory"/> in diesem Ordner freigeben würde. Löscht nichts; Dateien, die gerade
+        /// benutzt werden oder gesperrt sind, zählen nicht mit.
+        /// </summary>
+        public static long MeasureDirectory(string targetDir)
+        {
+            long bytes = 0;
+            try
+            {
+                var root = new DirectoryInfo(targetDir);
+                if (string.IsNullOrWhiteSpace(targetDir) || !root.Exists || root.Attributes.HasFlag(FileAttributes.ReparsePoint)) return 0;
+                var stack = new Stack<DirectoryInfo>();
+                stack.Push(root);
+                var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+                while (stack.Count > 0)
+                {
+                    foreach (var entry in stack.Pop().EnumerateFileSystemInfos("*", options))
+                    {
+                        if (entry is DirectoryInfo dir)
+                        {
+                            if (!IsAppFolder(dir.FullName)) stack.Push(dir);
+                        }
+                        else if (entry is FileInfo { Length: > 0 } file && CanDelete(file.FullName))
+                        {
+                            bytes += file.Length;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Ordner verschwindet gerade: bis hierher gezählt
+            }
+            return bytes;
+        }
+
+        /// <summary>Öffnet die Datei nur mit dem Recht zum Löschen und schließt sie gleich wieder; alle anderen behalten vollen Zugriff.</summary>
+        private static bool CanDelete(string file)
+        {
+            const uint delete = 0x00010000, shareAll = 7, openExisting = 3, openReparsePoint = 0x00200000;
+            using var handle = CreateFile(@"\\?\" + file, delete, shareAll, IntPtr.Zero, openExisting, openReparsePoint, IntPtr.Zero);
+            return !handle.IsInvalid;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
+        private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string fileName, uint access, uint share,
+            IntPtr security, uint disposition, uint flags, IntPtr template);
+
         public static bool IsElevated()
         {
             try
@@ -217,44 +274,7 @@ namespace WindowsCleaner
         /// <paramref name="allowElevationPrompt"/> ist true, folgt eine UAC-Abfrage.
         /// ExitCode 0 = Erfolg, Cancelled = UAC abgebrochen.
         /// </summary>
-        public static (int ExitCode, bool Cancelled) FlushDnsCache(bool allowElevationPrompt = true)
-        {
-            var direct = TryFlushDnsDirect();
-            if (direct.ExitCode == 0 || IsElevated() || !allowElevationPrompt)
-                return direct;
-
-            try
-            {
-                var elevatedPsi = new ProcessStartInfo("ipconfig.exe", "/flushdns")
-                {
-                    Verb = "runas",
-                    UseShellExecute = true,
-                    WindowStyle = ProcessWindowStyle.Hidden
-                };
-                using var elevatedProc = Process.Start(elevatedPsi);
-                if (elevatedProc == null)
-                {
-                    App.LogError("DNS leeren (erhöht)", new InvalidOperationException("Kein Prozess gestartet."));
-                    return (-1, false);
-                }
-                if (!elevatedProc.WaitForExit(30_000))
-                {
-                    App.LogError("DNS leeren (erhöht)", new TimeoutException("ipconfig hat nicht innerhalb von 30 s geantwortet."));
-                    return (-1, false);
-                }
-                return (elevatedProc.ExitCode, false);
-            }
-            catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
-            {
-                // ERROR_CANCELLED – Nutzer hat "Nein" in der UAC-Abfrage geklickt.
-                return (-1, true);
-            }
-            catch (Exception ex)
-            {
-                App.LogError("DNS leeren (erhöht)", ex);
-                return (-1, false);
-            }
-        }
+        public static (int ExitCode, bool Cancelled) FlushDnsCache() => TryFlushDnsDirect();
 
         private static (int ExitCode, bool Cancelled) TryFlushDnsDirect()
         {
