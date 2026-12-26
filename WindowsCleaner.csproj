@@ -83,4 +83,10 @@
          COM-basierte TaskScheduler funktionieren getrimmt nicht zuverlässig. -->
     <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
+  <!-- Bilder für die GitHub-Seiten gehören nicht ins Programm -->
+  <ItemGroup>
+    <Content Remove="docs\**" />
+    <None Remove="docs\**" />
+  </ItemGroup>
+
 </Project>
