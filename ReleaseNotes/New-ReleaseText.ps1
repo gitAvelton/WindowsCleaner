@@ -49,7 +49,10 @@ $(Get-Notes 'de')$(Get-Images 'de' 'Bereinigen' 'Anpassungen')
 
 Neue Versionen erkennt das Programm danach automatisch und bietet sie dir zum Installieren an.
 
-**Hinweis zur Windows-Warnung:** Die Setup-Datei ist nicht digital signiert. Deshalb kann beim Start die Meldung „Der Computer wurde durch Windows geschützt“ erscheinen. Klicke dann auf **Weitere Informationen** und danach auf **Trotzdem ausführen**.
+**Hinweis zur Windows-Warnung:** Die Setup-Datei ist nicht digital signiert und wird noch selten heruntergeladen. Deshalb können Browser und Windows davor warnen:
+
+- **Beim Herunterladen (Microsoft Edge):** In der Download-Liste neben der Datei auf **…** und **Beibehalten** klicken. Im nächsten Fenster den Pfeil neben **Löschen** öffnen und **Trotzdem beibehalten** wählen.
+- **Beim Starten:** Falls „Der Computer wurde durch Windows geschützt“ erscheint, auf **Weitere Informationen** und dann auf **Trotzdem ausführen** klicken.
 
 ---
 
@@ -77,7 +80,10 @@ $(Get-Notes 'en')$(Get-Images 'en' 'Clean' 'Tweaks')
 
 After that, the program detects new versions automatically and offers to install them.
 
-**About the Windows warning:** The setup file is not digitally signed. Windows may therefore show “Windows protected your PC” when you start it. In that case, click **More info** and then **Run anyway**.
+**About the Windows warning:** The setup file is not digitally signed and is not downloaded often yet. Your browser and Windows may therefore warn you about it:
+
+- **When downloading (Microsoft Edge):** In the downloads list, click **…** next to the file and then **Keep**. In the next window, open the arrow next to **Delete** and choose **Keep anyway**.
+- **When starting:** If “Windows protected your PC” appears, click **More info** and then **Run anyway**.
 
 ---
 
