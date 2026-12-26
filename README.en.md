@@ -72,3 +72,7 @@ The setup file is not digitally signed and is not downloaded often yet. Your bro
 ## Bugs & Feedback
 
 Found a bug or have an idea? [Feel free to post it here on GitHub](https://github.com/gitAvelton/WindowsCleaner/issues/new).
+
+## License
+
+Windows Cleaner is free for private use and at work. The source code can be viewed. Selling it or publishing modified versions is not allowed without permission. See the [license](LICENSE.md#english) for details.

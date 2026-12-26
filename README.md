@@ -72,3 +72,7 @@ Die Setup-Datei ist nicht digital signiert und wird noch selten heruntergeladen.
 ## Fehler & Feedback
 
 Du hast einen Fehler gefunden oder eine Idee? [Schreib es gerne hier auf GitHub](https://github.com/gitAvelton/WindowsCleaner/issues/new).
+
+## Lizenz
+
+Windows Cleaner ist kostenlos, privat und beruflich. Der Quellcode ist einsehbar. Verkaufen oder veränderte Versionen veröffentlichen ist ohne Zustimmung nicht erlaubt. Details stehen in der [Lizenz](LICENSE.md#deutsch).
